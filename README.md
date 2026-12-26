@@ -18,7 +18,7 @@ The Observatory reimagines GitHub trending as an astronomical instrument: the fa
 - **This Night in History** — for every year since 2008, the brightest repo born within three nights of tonight's date.
 - **The Spectrograph** — point at any `owner/repo` (or GitHub URL): a cumulative star-history curve sampled from the stargazer record, a stellar classification (Protostar → Hypergiant), lifetime star velocity, and vital signs.
 - **Eclipse Watch** — head-to-head repo rivalries (Vue vs React, PyTorch vs TensorFlow, Deno vs Node, Zed vs VS Code, or any `owner/repo` pair) with a proportional gap bar, lifetime star velocity, and an extrapolated "eclipse date."
-- **Your Sky** — enter any GitHub username: their repos drawn as a personal constellation, combined luminosity, brightest star, and vitals.
+- **Your Sky** — enter any GitHub username: their repos drawn as a personal constellation, combined luminosity, brightest star, and vitals. Share it as a link with its own preview (`/sky/username`), download it, or add it to your profile README.
 - **Observer's Log** — a nightly journal entry composed (templated, no LLM) from the night's data: champion, total sky brightening, dominant language.
 - **Planetarium mode** — a living sky: a cinematic Night Tour flies through tonight's top five, then hands over a zoomable, pannable 3D dome (wheel/pinch/drag) where depth = repo mass, labels resolve as you zoom, supernovae detonate on the biggest gainers, and shooting stars are real newborn repos.
 - **Sky Atlas** — sticky scroll-spy navigation across all instruments.
@@ -45,6 +45,16 @@ Rankings blend the [GitHub Search API](https://docs.github.com/en/rest/search) w
 
 The queries live in `src/catalog.js`, which the site and the recorder share. The site reads the files from `raw.githubusercontent.com`; set `VITE_SKY_DATA_URL` to read them from somewhere else. To record right away, run the workflow by hand from the Actions tab.
 
+### Shareable constellations
+
+`api/sky.js` is a Vercel function that draws the pictures behind `/sky/<username>` links. **Set `GITHUB_TOKEN` in the Vercel project's environment variables** (a fine-grained token with public read-only access and no extra permissions). Without it the function shares GitHub's anonymous rate limit with other sites on Vercel, and pictures will often show "clouds tonight". `npm run dev` serves the same paths locally.
+
+Profile README badge:
+
+```markdown
+[![My sky](https://www.gitobservatory.com/sky/USERNAME/badge.svg)](https://www.gitobservatory.com/sky/USERNAME)
+```
+
 ## Development
 
 ```bash
@@ -52,7 +62,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # production build → dist/
 npm run preview  # preview the production build
-npm test         # test the nightly recorder
+npm test         # test the recorder and the share function
 ```
 
 ## Deployment note
