@@ -14,6 +14,8 @@ The Observatory reimagines GitHub trending as an astronomical instrument: the fa
 - **Newborn Stars** — the brightest repositories born in the current window.
 - **Deep Field** — long-exposure hidden-gem survey: repos under 400 stars and 90 days old, scored on fork depth, push freshness, and issue traffic — signal before luminosity.
 - **Sky Replay** — our own archive of the trending chart, recorded daily: scrub to any recorded night, or press play and watch repos climb and fade.
+- **Weekly sky report** — the brightest repos, new supernovae, and languages of each finished week, published every Monday (`?report=latest`).
+- **RSS** — `/feed.xml` announces each new supernova (10× or more) the day after it is recorded, plus the weekly report.
 - **The Telescope** — an archive you can point at any month back to 2008.
 - **This Night in History** — for every year since 2008, the brightest repo born within three nights of tonight's date.
 - **The Spectrograph** — point at any `owner/repo` (or GitHub URL): a cumulative star-history curve sampled from the stargazer record, a stellar classification (Protostar → Hypergiant), lifetime star velocity, and vital signs.
@@ -41,6 +43,7 @@ Rankings blend the [GitHub Search API](https://docs.github.com/en/rest/search) w
 `.github/workflows/record-sky.yml` runs `scripts/record-sky.mjs` four times a day and commits the daily, weekly, and monthly trending charts to the `sky-data` branch (created on the first run). Each run replaces the current UTC day's file, so the last run of the day is the one kept. Each run also saves:
 
 - `snapshot.json`: the default views of the main sections (trending, Newborn Stars, AI Nebula, Deep Field, and the repos behind Supernova Watch, Eclipse Watch, and the Spectrograph). The site uses it while it is under 12 hours old, then asks GitHub live, and falls back to the old copy if GitHub refuses.
+- `feed.xml` and `reports/`: the RSS feed and weekly reports, built from finished UTC days only. `api/feed.js` serves the feed with the right content type.
 - `nights/MM-DD.json`: This Night in History and the Almanac for that date, redone once a year.
 
 The queries live in `src/catalog.js`, which the site and the recorder share. The site reads the files from `raw.githubusercontent.com`; set `VITE_SKY_DATA_URL` to read them from somewhere else. To record right away, run the workflow by hand from the Actions tab.
@@ -62,7 +65,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # production build → dist/
 npm run preview  # preview the production build
-npm test         # test the recorder and the share function
+npm test         # test the recorder, feed, reports, and share function
 ```
 
 ## Deployment note

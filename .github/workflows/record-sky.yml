@@ -13,9 +13,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/record-sky.mjs"
-      - "scripts/trending.mjs"
+      - "scripts/*.mjs"
+      - "!scripts/*.test.mjs"
       - "src/catalog.js"
+      - "src/report.js"
+      - "src/supernova.js"
       - ".github/workflows/record-sky.yml"
 
 permissions:

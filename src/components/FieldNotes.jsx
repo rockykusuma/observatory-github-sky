@@ -55,7 +55,9 @@ const NOTES = [
         stars gained tonight ÷ lifetime stars-per-day average. The Δ-magnitude
         uses the actual astronomical brightness formula, Δm = 2.5·log₁₀(ratio),
         and designations follow supernova convention — SN, date, letter by rank.
-        Anything under 3× is filtered out as an ordinary bright day.
+        Anything under 3× is filtered out as an ordinary bright day. The RSS feed
+        waits for 10× and for the day to end, then announces each eruption once:
+        a repo has to stay calm for two weeks before it can be news again.
       </>
     ),
   },

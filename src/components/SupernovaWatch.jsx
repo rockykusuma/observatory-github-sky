@@ -1,28 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchOfficialTrending, fetchRepo, formatStars, LANGUAGE_COLORS } from "../api";
+import { deltaMag, designation, detectSpikes, FLARE, formatRatio, spikeClass } from "../supernova";
 
-// A supernova is a star suddenly shining far brighter than its baseline.
-// Here: stars gained TODAY vs. the repo's lifetime stars-per-day average.
-// A 50× spike means today alone delivered fifty ordinary days of growth.
-
-const MIN_RATIO = 3; // below this, it's just a bright day, not an event
-
-function spikeClass(ratio) {
-  if (ratio >= 100) return { label: "Type Ia", note: "a once-in-a-lifetime detonation" };
-  if (ratio >= 30) return { label: "Type II", note: "core collapse — massive brightening" };
-  if (ratio >= 10) return { label: "Nova", note: "a violent outburst" };
-  return { label: "Flare", note: "unusually bright tonight" };
-}
-
-// Astronomical magnitude change: Δm = 2.5·log10(brightness ratio).
-const deltaMag = (ratio) => (2.5 * Math.log10(ratio)).toFixed(1);
-
-function designation(rank) {
-  const d = new Date();
-  const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  return `SN ${iso}${String.fromCharCode(65 + rank)}`;
-}
+// The local date, since visitors read "tonight" on their own clock.
+const localDate = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export default function SupernovaWatch() {
   const [events, setEvents] = useState(null);
@@ -33,31 +16,23 @@ export default function SupernovaWatch() {
     (async () => {
       try {
         const trending = await fetchOfficialTrending("daily");
-        // Cheap pre-rank: today's gain as a fraction of prior mass. Only the
-        // top candidates cost a repo lookup (for age → lifetime baseline).
-        const frac = (r) => r.gained / Math.max(1, r.stars - r.gained);
-        const candidates = trending
-          .filter((r) => r.gained && r.stars > 0)
-          .sort((a, b) => frac(b) - frac(a))
-          .slice(0, 8);
-
-        const detail = await Promise.all(
-          candidates.map((c) => fetchRepo(c.fullName).catch(() => null))
-        );
+        let candidates = trending.filter((r) => r.gained && r.stars > 0);
+        if (!candidates.every((r) => r.createdAt)) {
+          // Read straight from GitHub's page, repos come without a birth date.
+          // Cheap pre-rank: today's gain as a fraction of prior mass, so only
+          // the top candidates cost a lookup.
+          const frac = (r) => r.gained / Math.max(1, r.stars - r.gained);
+          candidates = await Promise.all(
+            candidates
+              .sort((a, b) => frac(b) - frac(a))
+              .slice(0, 8)
+              .map((c) =>
+                fetchRepo(c.fullName).then((d) => ({ ...c, createdAt: d.createdAt })).catch(() => c)
+              )
+          );
+        }
         if (dead) return;
-
-        const scored = candidates
-          .map((c, i) => {
-            const d = detail[i];
-            if (!d) return null;
-            const ageDays = Math.max(1, (Date.now() - new Date(d.createdAt)) / 864e5);
-            const baseline = d.stars / ageDays;
-            const ratio = c.gained / Math.max(0.1, baseline);
-            return { ...c, createdAt: d.createdAt, ageDays, baseline, ratio };
-          })
-          .filter((e) => e && e.ratio >= MIN_RATIO)
-          .sort((a, b) => b.ratio - a.ratio)
-          .slice(0, 6);
+        const scored = detectSpikes(candidates, Date.now(), FLARE).slice(0, 6);
 
         setEvents(scored);
       } catch {
@@ -71,7 +46,9 @@ export default function SupernovaWatch() {
     <section className="section" id="supernova">
       <div className="section-head">
         <h2 className="section-title">Supernova Watch</h2>
-        <span className="section-note">transient event survey</span>
+        <span className="section-note">
+          transient event survey · <a className="note-link" href="/feed.xml">RSS</a>
+        </span>
       </div>
       <p className="section-lede">
         Most stars brighten slowly. Sometimes one detonates. We compare tonight's
@@ -115,7 +92,7 @@ export default function SupernovaWatch() {
                   transition={{ duration: 0.4, delay: i * 0.08 }}
                 >
                   <span className="sn-badge">
-                    <span className="sn-ratio">×{e.ratio >= 10 ? Math.round(e.ratio) : e.ratio.toFixed(1)}</span>
+                    <span className="sn-ratio">×{formatRatio(e.ratio)}</span>
                     <span className="sn-mag">Δ{deltaMag(e.ratio)} mag</span>
                   </span>
                   <img className="repo-avatar" src={e.avatar} alt="" loading="lazy" />
@@ -123,7 +100,7 @@ export default function SupernovaWatch() {
                     <span className="repo-name">
                       <span className="owner">{e.owner} / </span>
                       {e.name}
-                      <span className="sn-designation">{designation(i)} · {k.label}</span>
+                      <span className="sn-designation">{designation(localDate(), i)} · {k.label}</span>
                     </span>
                     {e.description && <span className="repo-desc">{e.description}</span>}
                     <span className="repo-meta">
