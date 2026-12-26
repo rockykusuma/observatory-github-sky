@@ -8,6 +8,23 @@
     {
       "source": "/gh-trending",
       "destination": "https://github.com/trending"
+    },
+    {
+      "source": "/sky/:user",
+      "destination": "/api/sky?view=page&user=:user"
+    },
+    {
+      "source": "/sky/:user/card.png",
+      "destination": "/api/sky?view=card&user=:user"
+    },
+    {
+      "source": "/sky/:user/badge.svg",
+      "destination": "/api/sky?view=badge&user=:user"
     }
-  ]
+  ],
+  "functions": {
+    "api/sky.js": {
+      "includeFiles": "api/_fonts/*.ttf"
+    }
+  }
 }

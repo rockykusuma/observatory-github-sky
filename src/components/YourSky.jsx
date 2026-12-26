@@ -1,30 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchUser, searchRepos, formatStars, LANGUAGE_COLORS } from "../api";
+import { layoutStars, STAR_FETCH, starLabel, starQuery, visibleStars } from "../constellation";
 import { getParam, setParam, revealSection } from "../urlstate";
 
 // Every account is its own patch of sky. One search request (user:X sorted
 // by stars) charts their brightest work as a constellation.
 
-// Deterministic pseudo-random from a repo id — stars keep their positions.
-const jitter = (seed, salt) => {
-  let h = (seed * 2654435761 + salt * 40503) % 2147483647;
-  h = (h * 48271) % 2147483647;
-  return h / 2147483647;
-};
-
 function Constellation({ repos }) {
   const W = 640, H = 240, PAD = 40;
-  const stars = useMemo(() => {
-    const top = repos.slice(0, 10);
-    const max = Math.max(1, ...top.map((r) => r.stars));
-    return top.map((r, i) => ({
-      repo: r,
-      x: PAD + ((i + jitter(r.id, 1) * 0.8) / top.length) * (W - PAD * 2),
-      y: PAD + jitter(r.id, 2) * (H - PAD * 2),
-      r: 3 + Math.sqrt(r.stars / max) * 9,
-    }));
-  }, [repos]);
+  const stars = useMemo(() => layoutStars(repos, { width: W, height: H, pad: PAD }), [repos]);
 
   return (
     <div className="yoursky-chart">
@@ -51,11 +36,53 @@ function Constellation({ repos }) {
               <title>{s.repo.name} · ★ {formatStars(s.repo.stars)}</title>
             </motion.circle>
             <text x={s.x} y={s.y - s.r - 6} className="yoursky-label" textAnchor="middle">
-              {s.repo.name.length > 14 ? s.repo.name.slice(0, 13) + "…" : s.repo.name}
+              {starLabel(s.repo.name)}
             </text>
           </g>
         ))}
       </svg>
+    </div>
+  );
+}
+
+// The link, image and badge are all drawn by api/sky.js.
+function ShareSky({ login }) {
+  const [copied, setCopied] = useState(null); // "link" | "badge" | "failed"
+  const link = `${window.location.origin}/sky/${login}`;
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(null), 2500);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const copy = (what, text) =>
+    navigator.clipboard.writeText(text).then(() => setCopied(what), () => setCopied("failed"));
+
+  const share = () => {
+    if (!navigator.share) return copy("link", link);
+    // Rejects when the visitor closes the share sheet, which needs no response.
+    navigator.share({ title: `${login}'s sky`, url: link }).catch(() => {});
+  };
+
+  return (
+    <div className="yoursky-share">
+      <button className="btn-planetarium" onClick={share}>
+        {copied === "link" ? "link copied ✓" : "share this sky"}
+      </button>
+      <a className="btn-planetarium" href={`/sky/${login}/card.png`} download={`${login}-sky.png`}>
+        download image
+      </a>
+      <button
+        className="btn-planetarium"
+        onClick={() => copy("badge", `[![${login}'s sky](${link}/badge.svg)](${link})`)}
+      >
+        {copied === "badge" ? "markdown copied ✓" : "copy README badge"}
+      </button>
+      <span className="section-note" role="status">
+        {copied === "failed" && "your browser blocked copying"}
+        {copied === "badge" && "paste it into your GitHub profile README"}
+      </span>
     </div>
   );
 }
@@ -79,12 +106,12 @@ export default function YourSky() {
     setError(null);
     Promise.all([
       fetchUser(target),
-      searchRepos({ q: `user:${target}`, sort: "stars", perPage: 30, ttlMs: 60 * 60 * 1000 }),
+      searchRepos({ q: starQuery(target), perPage: STAR_FETCH, ttlMs: 60 * 60 * 1000 }),
     ])
       .then(([u, rs]) => {
         if (dead) return;
         setUser(u);
-        setRepos(rs.filter((r) => r.stars > 0));
+        setRepos(visibleStars(rs));
       })
       .catch((e) => {
         if (dead) return;
@@ -165,6 +192,7 @@ export default function YourSky() {
                 </div>
 
                 {repos.length > 1 && <Constellation repos={repos} />}
+                {repos.length > 0 && <ShareSky login={user.login} />}
                 {repos.length === 0 && (
                   <div className="state"><span className="big">🌑</span>A dark patch — no starred bodies yet.</div>
                 )}

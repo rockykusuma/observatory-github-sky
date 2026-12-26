@@ -1600,6 +1600,14 @@ button {
   display: block;
 }
 
+.yoursky-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
 .yoursky-line {
   stroke: var(--line-bright);
   stroke-width: 1;

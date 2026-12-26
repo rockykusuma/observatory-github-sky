@@ -9,10 +9,12 @@ const NOTES = [
     title: "The prime directive: $0, forever",
     body: (
       <>
-        The Observatory has no backend, no database, no AI API, and no analytics.
-        Everything runs in your browser against GitHub's free API, cached in
-        localStorage. Every "we need a server for this" turned out to be a design
-        problem in disguise — the notes below are what that constraint produced.
+        The Observatory has no database, no AI API, and no cookies (visits are
+        counted anonymously). The app runs in your browser against GitHub's free
+        API and a folder of saved JSON. Only one thing needed a server: link
+        previews and README badges, which are read by machines that don't run
+        JavaScript. One small function draws those. The notes below are what the
+        constraint produced.
       </>
     ),
   },
@@ -92,6 +94,18 @@ const NOTES = [
         saves the answers most sections open with, so one small file replaces
         some forty API calls per visit. The database is a git branch, and the
         server is somebody else's cron.
+      </>
+    ),
+  },
+  {
+    title: "One drawing, three places",
+    body: (
+      <>
+        Your Sky, its link preview, and its README badge place stars with the
+        same code: brightness decides the size and the repo's id decides the
+        position, so a constellation never rearranges itself. The function
+        builds an SVG string, rasterizes it for previews, and lets the CDN keep
+        each picture for a day.
       </>
     ),
   },

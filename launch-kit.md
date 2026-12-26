@@ -25,7 +25,7 @@ Alternates if you want to test the framing:
 >
 > A few things that might interest you technically:
 >
-> **It costs $0 to run.** No backend, no database, no AI APIs, no tracking. Everything runs client-side against GitHub's free API, with localStorage caching tuned around the unauthenticated rate limits (10 search req/min). You can optionally paste your own PAT (stored in localStorage only, no scopes) to lift the limits.
+> **It costs $0 to run.** No database, no AI APIs, no tracking cookies. The app runs client-side against GitHub's free API, with localStorage caching tuned around the unauthenticated rate limits (10 search req/min). You can optionally paste your own PAT (stored in localStorage only, no scopes) to lift the limits.
 >
 > **Supernova Watch** compares tonight's star gain against each repo's lifetime daily average. A 10×+ spike gets a real astronomical designation (SN 2026-07-14A) and a Δ-magnitude computed the way astronomers actually do it: 2.5·log₁₀ of the flux ratio. Classifications run from Flare to Type Ia.
 >
@@ -58,12 +58,12 @@ Alternates if you want to test the framing:
 
 **Body:** none (link post). Add a top comment:
 
-> Creator here — a few things to try: type any GitHub username into "Your Sky" to see your repos drawn as a constellation, or point the telescope at the month you started programming. The planetarium mode (top right) flies you through tonight's top five. It's free, no signup, no tracking — it runs entirely in your browser.
+> Creator here — a few things to try: type any GitHub username into "Your Sky" to see your repos drawn as a constellation, or point the telescope at the month you started programming. The planetarium mode (top right) flies you through tonight's top five. It's free, no signup, no tracking cookies — it runs entirely in your browser.
 
 ### r/webdev — technical build story
 
 **Title:**
-> I built a GitHub "night sky" that runs 100% client-side for $0 — no backend, no DB, no AI APIs. Here's how
+> I built a GitHub "night sky" that runs client-side for $0 — no DB, no AI APIs. Here's how
 
 **Body:**
 
@@ -105,7 +105,7 @@ Alternates if you want to test the framing:
 **Tagline (60 chars):** `GitHub charted as a night sky. Every star is a real star.`
 **Description:**
 
-> The Observatory turns GitHub into an astronomical instrument. Tonight's fastest-rising repos become the brightest stars. Repos that suddenly explode get real supernova designations (SN 2026-07-14A) with Δ-magnitudes calculated the way astronomers do it. Point the telescope at any month back to 2008, get a stellar classification for any repo (Protostar → Hypergiant), or see your own GitHub account drawn as a constellation. 100% client-side, $0 to run, no signup, no tracking.
+> The Observatory turns GitHub into an astronomical instrument. Tonight's fastest-rising repos become the brightest stars. Repos that suddenly explode get real supernova designations (SN 2026-07-14A) with Δ-magnitudes calculated the way astronomers do it. Point the telescope at any month back to 2008, get a stellar classification for any repo (Protostar → Hypergiant), or see your own GitHub account drawn as a constellation. Runs client-side, $0 to run, no signup, no tracking cookies.
 
 **Topics:** Developer Tools, GitHub, Open Source, Data Visualization
 **Gallery assets needed (prepare before launch):**
@@ -118,7 +118,7 @@ Alternates if you want to test the framing:
 
 > Hey Product Hunt! 👋 The Observatory started as an experiment — "what if GitHub trending looked like the night sky?" — and turned into a full astronomical instrument.
 >
-> My favorite part is what it doesn't have: no backend, no database, no AI APIs, no tracking, no signup. It costs $0 to run — everything happens in your browser against GitHub's free API. Even the natural-language search is a hand-written parser.
+> My favorite part is what it doesn't have: no database, no AI APIs, no tracking cookies, no signup. It costs $0 to run — the app lives in your browser and talks to GitHub's free API. Even the natural-language search is a hand-written parser.
 >
 > Things to try first:
 > ⭐ Type your GitHub username into "Your Sky" — your repos, drawn as a constellation
@@ -138,19 +138,19 @@ Send these the same week as the HN launch (a front-page HN run makes editors say
 ### TLDR Web Dev — tldr.tech (submission form on site)
 
 > **The Observatory — GitHub charted as a night sky (gitobservatory.com)**
-> Tonight's fastest-rising repos become the brightest stars. Repos spiking 10×+ their lifetime average get real supernova designations with Δ-magnitudes. Includes a trending archive back to 2008, star-history curves for any repo, and your GitHub account drawn as a constellation. 100% client-side, $0 to run, no signup.
+> Tonight's fastest-rising repos become the brightest stars. Repos spiking 10×+ their lifetime average get real supernova designations with Δ-magnitudes. Includes a trending archive back to 2008, star-history curves for any repo, and your GitHub account drawn as a constellation. Runs client-side, $0 to run, no signup.
 
 ### JavaScript Weekly / Frontend Focus — cooperpress.com/publications (submit via their form)
 
 > Subject: The Observatory — GitHub as a night sky, built with React 19 + Vite, $0 to run
 >
-> Hi — I built The Observatory (gitobservatory.com), a client-side React 19 + Vite app that charts GitHub as a night sky: trending repos as stars, statistical star-spikes as supernovae with real astronomical math, and a trending archive back to 2008. No backend at all — the interesting part is the engineering around GitHub's free API rate limits, a hand-written English→search-query parser, and reconstructing star history from the stargazer record (there's no API for it). All documented in a Field Notes overlay: gitobservatory.com?notes=open. Thought it might suit an issue.
+> Hi — I built The Observatory (gitobservatory.com), a client-side React 19 + Vite app that charts GitHub as a night sky: trending repos as stars, statistical star-spikes as supernovae with real astronomical math, and a trending archive back to 2008. No database — the interesting part is the engineering around GitHub's free API rate limits, a hand-written English→search-query parser, and reconstructing star history from the stargazer record (there's no API for it). All documented in a Field Notes overlay: gitobservatory.com?notes=open. Thought it might suit an issue.
 
 ### Bytes (bytes.dev) — reply to any issue or use the contact form; same pitch as JS Weekly, more casual tone.
 
 ### Console.dev — console.dev/submit
 
-> The Observatory — a free, open, client-side tool that charts GitHub as a night sky. Supernova detection for anomalous star spikes, trending archive to 2008, star-history spectrograph for any repo, natural-language repo search via a rule-based parser. $0 infra, no signup, no tracking.
+> The Observatory — a free, open, client-side tool that charts GitHub as a night sky. Supernova detection for anomalous star spikes, trending archive to 2008, star-history spectrograph for any repo, natural-language repo search via a rule-based parser. $0 infra, no signup, no tracking cookies.
 
 ---
 
@@ -192,7 +192,7 @@ Post 9–11am ET. First tweet is everything — no links in tweet 1 (put the lin
 
 > **6/** The part engineers don't believe: it costs $0 to run.
 >
-> No backend. No database. No AI APIs. No tracking.
+> No database. No AI APIs. No tracking cookies.
 >
 > Even the natural-language search — "rust cli tools >1k stars this year" — is a hand-written parser. Everything runs in your browser.
 
