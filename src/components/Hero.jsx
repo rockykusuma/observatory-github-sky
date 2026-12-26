@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, animate, useMotionValue, useTransform } from "framer-motion";
-import { searchTopRepos, fetchOfficialTrending, daysAgo, formatStars } from "../api";
+import { fetchNewborn, fetchOfficialTrending, formatStars } from "../api";
 
 function CountUp({ value }) {
   const mv = useMotionValue(0);
@@ -24,7 +24,7 @@ export default function Hero() {
       .then((items) => setChamp(items[0] ?? null))
       .catch(() => {
         setOfficial(false);
-        searchTopRepos({ from: daysAgo(7), perPage: 1 })
+        fetchNewborn({ days: 7 })
           .then((items) => setChamp(items[0] ?? null))
           .catch((e) => setError(e.message));
       });

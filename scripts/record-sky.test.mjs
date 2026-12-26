@@ -9,12 +9,21 @@ import { parseTrending } from "./trending.mjs";
 // Two rows saved from the real page on 2026-12-26, with icons removed.
 const page = await readFile(new URL("./fixtures/trending.html", import.meta.url), "utf8");
 
-const fakeFetch = (overrides = {}) => async (url) => {
-  for (const [part, respond] of Object.entries(overrides)) if (url.includes(part)) return respond();
-  return url.startsWith("https://api.github.com/")
-    ? Response.json({ created_at: "2026-01-01T00:00:00Z" })
-    : new Response(page);
+const repo = {
+  id: 1, name: "b", full_name: "a/b", owner: { login: "a", avatar_url: "" }, html_url: "https://github.com/a/b",
+  stargazers_count: 250, forks_count: 9, created_at: "2026-01-01T00:00:00Z",
 };
+
+const fakeFetch = (overrides = {}, seen = []) => async (url) => {
+  seen.push(decodeURIComponent(url));
+  for (const [part, respond] of Object.entries(overrides)) if (url.includes(part)) return respond();
+  if (url.includes("/search/")) return Response.json({ items: [repo] });
+  if (url.includes("/stargazers")) return Response.json([{ starred_at: "2026-02-01T00:00:00Z" }]);
+  if (url.startsWith("https://api.github.com/")) return Response.json(repo);
+  return new Response(page);
+};
+
+const record = (dir, opts) => recordSky(dir, { retryMs: 0, searchGapMs: 0, ...opts });
 
 async function withDir(fn) {
   const dir = await mkdtemp(join(tmpdir(), "sky-"));
@@ -49,7 +58,7 @@ test("copes with a row that has no description or language", () => {
 
 test("keeps one file per day; later runs the same day replace it", () =>
   withDir(async (dir, json) => {
-    const at = (iso) => recordSky(dir, { fetch: fakeFetch(), now: new Date(iso) });
+    const at = (iso) => record(dir, { fetch: fakeFetch(), now: new Date(iso) });
     await at("2026-12-26T05:17:00Z");
     await at("2026-12-26T22:43:00Z");
     await at("2026-12-27T05:17:00Z");
@@ -63,13 +72,50 @@ test("keeps one file per day; later runs the same day replace it", () =>
 test("writes nothing when a chart can't be read", () =>
   withDir(async (dir) => {
     const fetch = fakeFetch({ "since=weekly": () => new Response("<html>redesigned</html>") });
-    await assert.rejects(recordSky(dir, { fetch, retryMs: 0 }), /weekly trending/);
+    await assert.rejects(record(dir, { fetch }), /weekly trending/);
     assert.deepEqual(await readdir(dir), []);
   }));
 
 test("keeps the night when a birth date lookup fails", () =>
   withDir(async (dir, json) => {
-    const fetch = fakeFetch({ "api.github.com": () => new Response("", { status: 403 }) });
-    await recordSky(dir, { fetch, now: new Date("2026-12-26T22:43:00Z") });
+    const fetch = fakeFetch({ "/repos/": () => new Response("", { status: 403 }) });
+    await record(dir, { fetch, now: new Date("2026-12-26T22:43:00Z") });
     assert.equal((await json("days/2026-12-26.json")).daily[0].createdAt, null);
+  }));
+
+test("saves what the main sections need", () =>
+  withDir(async (dir, json) => {
+    await record(dir, { fetch: fakeFetch() });
+    const s = await json("snapshot.json");
+    assert.deepEqual(Object.keys(s.newborn), ["2", "7", "30", "365"]);
+    assert.deepEqual(Object.keys(s.ai), ["alltime", "year", "fresh"]);
+    assert.equal(s.deepField[0].fullName, "a/b");
+    assert.equal(s.trending.daily.length, 2);
+    assert.ok(s.repos["thysrael/horizon"] && s.repos["facebook/react"]);
+    assert.deepEqual(s.starHistory["facebook/react"].map((p) => p.s), [0, 100, 200]);
+  }));
+
+test("keeps the day even when the other sections fail, and reports the failure", () =>
+  withDir(async (dir, json) => {
+    const fetch = fakeFetch({ "/search/": () => new Response("", { status: 503 }) });
+    await assert.rejects(record(dir, { fetch, now: new Date("2026-12-26T22:43:00Z") }), /503/);
+    assert.deepEqual((await json("index.json")).days, ["2026-12-26"]);
+    assert.ok(!(await readdir(dir)).includes("snapshot.json"));
+  }));
+
+test("looks back from the days around now, once a year each", () =>
+  withDir(async (dir, json) => {
+    const at = async (iso) => {
+      const seen = [];
+      await record(dir, { fetch: fakeFetch({}, seen), now: new Date(iso) });
+      return seen.filter((u) => /created:\d{4}-\S+\.\./.test(u)).length;
+    };
+    const perNight = (year) => year - 2008 + 3;
+    // New Year's Eve: the 30th and 31st look back from 2026, the 1st from 2027.
+    assert.equal(await at("2026-12-31T05:17:00Z"), 2 * perNight(2026) + perNight(2027));
+    assert.equal((await json("nights/12-31.json")).year, 2026);
+    assert.equal((await json("nights/01-01.json")).year, 2027);
+    assert.equal((await json("nights/01-01.json")).brightest["2026"].fullName, "a/b");
+    assert.equal(await at("2026-12-31T22:43:00Z"), 0);
+    assert.equal(await at("2027-01-01T05:17:00Z"), perNight(2027)); // only the 2nd is new; the 31st is kept
   }));

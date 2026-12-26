@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { searchTopRepos, daysAgo, formatStars, LANGUAGES, LANGUAGE_COLORS } from "../api";
-
-const WINDOWS = [
-  { id: "day", label: "Tonight", days: 2, note: "repos born in the last 48 hours" },
-  { id: "week", label: "This Week", days: 7, note: "repos born in the last 7 days" },
-  { id: "month", label: "This Month", days: 30, note: "repos born in the last 30 days" },
-  { id: "year", label: "This Year", days: 365, note: "repos born in the last 365 days" },
-];
+import { fetchNewborn, formatStars, LANGUAGES, LANGUAGE_COLORS } from "../api";
+import { NEWBORN_WINDOWS as WINDOWS } from "../catalog";
 
 // Star magnitude flavor: brighter stars have lower magnitude, like real astronomy.
 const magnitude = (rank) => `mag ${(rank * 0.4 + 0.6).toFixed(1)}`;
@@ -21,7 +15,7 @@ export default function Leaderboard() {
   useEffect(() => {
     setRepos(null);
     setError(null);
-    searchTopRepos({ from: daysAgo(win.days), language, perPage: 10 })
+    fetchNewborn({ days: win.days, language })
       .then(setRepos)
       .catch((e) => setError(e.message));
   }, [win, language]);

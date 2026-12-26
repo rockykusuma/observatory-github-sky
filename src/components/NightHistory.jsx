@@ -1,24 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { searchTopRepos, formatStars, LANGUAGE_COLORS } from "../api";
+import { fetchLookBack } from "../archive";
+import { nightWindow, pastYears } from "../catalog";
 
 // For each past year, the brightest repo born within ±3 days of tonight's
-// date. Past windows never change, so results cache forever — the sky
-// fills in more with every visit, even under rate limits.
-const pad = (n) => String(n).padStart(2, "0");
-
-function windowFor(year, month, day) {
-  const mk = (d) => {
-    const dt = new Date(Date.UTC(year, month - 1, day + d));
-    return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
-  };
-  return { from: mk(-3), to: mk(3) };
-}
-
+// date. The recorder saves these a day ahead, so normally they all arrive at
+// once. Any year it missed is searched for here; past windows never change, so
+// those results cache forever and the sky fills in more with every visit.
 export default function NightHistory() {
   const now = new Date();
-  const years = [];
-  for (let y = now.getFullYear() - 1; y >= 2008; y--) years.push(y);
+  const [thisYear, month, day] = [now.getFullYear(), now.getMonth() + 1, now.getDate()];
+  const years = pastYears(thisYear);
 
   const [rows, setRows] = useState({});
   const [clouded, setClouded] = useState(false);
@@ -29,10 +22,18 @@ export default function NightHistory() {
     dead.current = false;
     setClouded(false);
     (async () => {
+      const saved = (await fetchLookBack(thisYear, month, day))?.brightest ?? {};
+      if (dead.current) return;
+      const known = { ...rows };
+      for (const year of years) {
+        if (year in saved) known[year] ??= saved[year] ?? "empty";
+      }
+      setRows(known);
+
       for (const year of years) {
         if (dead.current) return;
-        if (rows[year]) continue; // already observed this sweep
-        const { from, to } = windowFor(year, now.getMonth() + 1, now.getDate());
+        if (known[year]) continue; // already observed
+        const { from, to } = nightWindow(year, month, day);
         try {
           const items = await searchTopRepos({ from, to, perPage: 1, ttlMs: Infinity });
           if (dead.current) return;

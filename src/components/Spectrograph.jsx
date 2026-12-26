@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchRepo, fetchStarHistory, formatStars, LANGUAGE_COLORS } from "../api";
+import { SPECTRO_PRESETS as PRESETS } from "../catalog";
 import { getParam, setParam, revealSection } from "../urlstate";
-
-const PRESETS = ["facebook/react", "karpathy/nanoGPT", "rust-lang/rust", "excalidraw/excalidraw"];
 
 // Stellar classification by luminosity (total stars).
 const CLASSES = [
