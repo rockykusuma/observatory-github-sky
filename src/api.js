@@ -3,7 +3,7 @@
 
 import {
   AI_FETCH, AI_MODES, aiQuery, bornQuery, daysAgo, DEEP_FIELD_FETCH, deepFieldQuery,
-  looksLegit, repoUrl, searchUrl, STAR_MEDIA_TYPE, starSamples, toRepo,
+  looksLegit, repoUrl, searchUrl, starCurve, starHistoryUrls, toRepo,
 } from "./catalog.js";
 import { fetchSnapshot, withLinks } from "./archive.js";
 
@@ -211,31 +211,30 @@ export function fetchRepo(fullName) {
   );
 }
 
-// ---------- Spectrograph: sampled star history ----------
-/** A few { t, s } points on a repo's cumulative star curve (see starSamples). */
-export function fetchStarHistory(fullName, totalStars) {
+// ---------- Spectrograph: star history ----------
+/** A repo's cumulative star curve (see starCurve). `name` is what was asked for, before any rename. */
+export function fetchStarHistory(name, repo) {
   return savedOr(
-    (snapshot) => snapshot.starHistory[fullName.toLowerCase()],
-    () => sampleStarHistory(fullName, totalStars)
+    (snapshot) => snapshot.starHistory[name.toLowerCase()],
+    () => loadStarHistory(repo)
   );
 }
 
-async function sampleStarHistory(fullName, totalStars) {
-  const key = `starhist:${fullName}:${Math.floor(totalStars / 500)}`;
+async function loadStarHistory(repo) {
+  const key = `starcurve:${repo.fullName}`;
   const cached = readCache(key, 24 * 60 * 60 * 1000);
   if (cached) return cached;
 
-  const results = await Promise.all(
-    starSamples(fullName, totalStars).map(async ({ url, s }) => {
-      const res = await fetch(url, { headers: ghHeaders(STAR_MEDIA_TYPE) });
-      if (res.status === 403 || res.status === 429) throw new Error("rate-limit");
-      if (!res.ok) return null;
-      const t = (await res.json())?.[0]?.starred_at;
-      return t ? { t, s } : null;
+  const pages = await Promise.all(
+    starHistoryUrls(repo).map(async (url) => {
+      const res = await fetch(url, { headers: ghHeaders() });
+      // A missing page would bend the curve, so it's all of them or an error.
+      if (!res.ok) throw new Error(res.status === 403 || res.status === 429 ? "rate-limit" : `GitHub API ${res.status}`);
+      return res.json();
     })
   );
 
-  const points = results.filter(Boolean).sort((a, b) => new Date(a.t) - new Date(b.t));
+  const points = starCurve(pages);
   writeCache(key, points);
   return points;
 }

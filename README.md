@@ -18,13 +18,13 @@ The Observatory reimagines GitHub trending as an astronomical instrument: the fa
 - **RSS** — `/feed.xml` announces each new supernova (10× or more) the day after it is recorded, plus the weekly report.
 - **The Telescope** — an archive you can point at any month back to 2008.
 - **This Night in History** — for every year since 2008, the brightest repo born within three nights of tonight's date.
-- **The Spectrograph** — point at any `owner/repo` (or GitHub URL): a cumulative star-history curve sampled from the stargazer record, a stellar classification (Protostar → Hypergiant), lifetime star velocity, and vital signs.
+- **The Spectrograph** — point at any `owner/repo` (or GitHub URL): a cumulative star curve built from GitHub's weekly star history, a stellar classification (Protostar → Hypergiant), lifetime star velocity, and vital signs.
 - **Eclipse Watch** — head-to-head repo rivalries (Vue vs React, PyTorch vs TensorFlow, Deno vs Node, Zed vs VS Code, or any `owner/repo` pair) with a proportional gap bar, lifetime star velocity, and an extrapolated "eclipse date."
 - **Your Sky** — enter any GitHub username: their repos drawn as a personal constellation, combined luminosity, brightest star, and vitals. Share it as a link with its own preview (`/sky/username`), download it, or add it to your profile README.
 - **Observer's Log** — a nightly journal entry composed (templated, no LLM) from the night's data: champion, total sky brightening, dominant language.
-- **Planetarium mode** — a living sky: a cinematic Night Tour flies through tonight's top five, then hands over a zoomable, pannable 3D dome (wheel/pinch/drag) where depth = repo mass, labels resolve as you zoom, supernovae detonate on the biggest gainers, and shooting stars are real newborn repos.
+- **Planetarium mode** — a living sky: a cinematic Night Tour flies through tonight's top five, then hands over a zoomable, pannable 3D dome (wheel/pinch/drag) where depth = repo mass, labels resolve as you zoom, supernovae detonate on the biggest gainers, and shooting stars are repos from further down tonight's chart.
 - **Sky Atlas** — sticky scroll-spy navigation across all instruments.
-- **Field Notes** — an engineer's notebook overlay (✎ in the masthead) explaining every trick: stargazer-record sampling, the NL parser, supernova math, gem scoring, the trending proxy, cache-as-weather.
+- **Field Notes** — an engineer's notebook overlay (✎ in the masthead) explaining every trick: weekly star history, the NL parser, supernova math, gem scoring, the trending proxy, cache-as-weather.
 - **Deep links** — every instrument is shareable: `?ask=rust+cli+tools`, `?scope=owner/repo`, `?sky=2015-03`, `?night=2026-12-26`, `?vs=a/b,c/d`, `?observer=username`.
 - **Bring your own token** — optional GitHub PAT (⚙ in the masthead, localStorage only, no scopes needed) lifts rate limits from 10→30 search req/min and 60→5000 core req/hr.
 

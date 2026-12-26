@@ -137,27 +137,37 @@ export const RIVALRIES = [
   { label: "Zed vs VS Code", a: "zed-industries/zed", b: "microsoft/vscode" },
 ];
 
-export const SPECTRO_PRESETS = ["facebook/react", "karpathy/nanoGPT", "rust-lang/rust", "excalidraw/excalidraw"];
+// The first one opens with the page, so it's a young repo: if the saved copy is
+// missing, its star history costs a visitor few requests.
+export const SPECTRO_PRESETS = ["karpathy/nanoGPT", "facebook/react", "rust-lang/rust", "excalidraw/excalidraw"];
 
-// GitHub has no star-history endpoint. But the stargazers list, with the
-// `star+json` media type, carries a `starred_at` timestamp per stargazer —
-// and it's paginated in order. So the first stargazer on page N is star
-// number (N-1)*100. Sampling a handful of pages sketches the whole
-// cumulative curve for the price of ~6 requests. Pagination caps at page
-// 400 (star #40,000); beyond that we bridge to today's total.
-const STAR_PAGE = 100;
-const STAR_PAGE_CAP = 400;
-export const STAR_MEDIA_TYPE = "application/vnd.github.star+json";
+// GitHub's star history comes in weeks, newest first, 30 to a page, back to the
+// week the repo was created. So a repo costs one request per 30 weeks of age.
+const HISTORY_WEEKS = 30;
+const HISTORY_PAGE_CAP = 100;
+const WEEK_MS = 7 * 864e5;
+const CURVE_POINTS = 150; // plenty for the chart, and keeps the saved copies small
 
-/** The stargazer pages worth sampling: { url, s } where s is the star count that page begins at. */
-export function starSamples(fullName, totalStars) {
-  const lastPage = Math.max(1, Math.min(Math.ceil(totalStars / STAR_PAGE), STAR_PAGE_CAP));
-  const n = Math.min(6, lastPage);
-  const pages = Array.from({ length: n }, (_, i) =>
-    Math.max(1, Math.round(1 + (i * (lastPage - 1)) / Math.max(1, n - 1)))
-  );
-  return [...new Set(pages)].map((p) => ({
-    url: `${repoUrl(fullName)}/stargazers?per_page=${STAR_PAGE}&page=${p}`,
-    s: (p - 1) * STAR_PAGE,
-  }));
+/** Every page of a repo's star history. */
+export function starHistoryUrls({ fullName, createdAt }, now = Date.now()) {
+  // One extra week, because GitHub's weeks start on Sunday whenever the repo was born.
+  const weeks = Math.ceil((now - new Date(createdAt)) / WEEK_MS) + 1;
+  const pages = Math.min(HISTORY_PAGE_CAP, Math.max(1, Math.ceil(weeks / HISTORY_WEEKS)));
+  return Array.from({ length: pages }, (_, i) => `${repoUrl(fullName)}/stargazers/history?page=${i + 1}`);
+}
+
+/** Pages of weekly counts → cumulative points { t, s }: s stars by time t, oldest first. */
+export function starCurve(pages) {
+  let s = 0;
+  const points = pages
+    .flat()
+    .sort((a, b) => a.week - b.week)
+    .map(({ week, total }) => {
+      const point = { t: new Date(week * 1000).toISOString(), s };
+      s += total;
+      return point;
+    })
+    .filter((p) => p.s > 0);
+  const step = Math.ceil(points.length / CURVE_POINTS);
+  return points.filter((_, i) => i % step === 0);
 }

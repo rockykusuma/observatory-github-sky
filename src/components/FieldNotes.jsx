@@ -19,16 +19,15 @@ const NOTES = [
     ),
   },
   {
-    title: "Star history without a star-history API",
+    title: "Star history, one week at a time",
     body: (
       <>
-        GitHub has no endpoint for "stars over time." But the stargazers list,
-        requested with the <code>application/vnd.github.star+json</code> media
-        type, carries a <code>starred_at</code> timestamp — and it's paginated in
-        order. So the first stargazer on page 25 is, by definition, star #2,400.
-        The Spectrograph samples six pages spread across the range and gets the
-        whole cumulative growth curve for six requests. Pagination caps at star
-        #40,000; past that, the curve bridges to today's total and says so.
+        We used to rebuild star curves from the timestamps in a repo's stargazer
+        list, until GitHub closed those lists in 2026. Its replacement counts new
+        stars per week, 30 weeks to a page, and leaves out anyone who has since
+        unstarred. The Spectrograph reads every page back to the repo's first
+        week and adds them up, so an old repo costs more requests than a young
+        one: about 24 for React. The four presets come from our saved snapshot.
       </>
     ),
   },

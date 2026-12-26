@@ -28,14 +28,13 @@ function ageLabel(createdAt) {
   return `${(days / 365).toFixed(1)} years`;
 }
 
-/** Sampled cumulative star curve, drawn as inline SVG. */
+/** Cumulative star curve, drawn as inline SVG. */
 function StarCurve({ repo, points }) {
   const W = 640, H = 220, PAD = { l: 46, r: 14, t: 14, b: 26 };
 
-  const { path, area, capped, ticks, yTicks } = useMemo(() => {
+  const { path, area, ticks, yTicks } = useMemo(() => {
     const t0 = new Date(repo.createdAt).getTime();
     const t1 = Date.now();
-    const capped = repo.stars > 40000;
     const pts = [
       { t: t0, s: 0 },
       ...points.map((p) => ({ t: new Date(p.t).getTime(), s: p.s })),
@@ -61,7 +60,7 @@ function StarCurve({ repo, points }) {
       y: y(repo.stars * f),
       label: formatStars(Math.round(repo.stars * f)),
     }));
-    return { path, area, capped, ticks, yTicks };
+    return { path, area, ticks, yTicks };
   }, [repo, points]);
 
   return (
@@ -92,8 +91,7 @@ function StarCurve({ repo, points }) {
         />
       </svg>
       <p className="lightyears" style={{ margin: "6px 0 0", textAlign: "center" }}>
-        cumulative stars, sampled from the stargazer record
-        {capped && " · GitHub's record stops at star #40,000 — the last leg bridges to today"}
+        cumulative stars, from GitHub's week-by-week star history
       </p>
     </div>
   );
@@ -119,7 +117,7 @@ export default function Spectrograph() {
       .then((r) => {
         if (dead) return;
         setRepo(r);
-        return fetchStarHistory(r.fullName, r.stars).then((h) => !dead && setHistory(h));
+        return fetchStarHistory(target, r).then((h) => !dead && setHistory(h));
       })
       .catch((e) => {
         if (dead) return;
@@ -174,6 +172,7 @@ export default function Spectrograph() {
                 setParam("scope", p);
               }}
             >
+              {p === target && <span className="tab-pill" />}
               {p.split("/")[1]}
             </button>
           ))}
@@ -230,7 +229,7 @@ export default function Spectrograph() {
               </div>
 
               {history === null && !error && (
-                <div className="state pulse"><span className="big">✨</span>Reading the stargazer record…</div>
+                <div className="state pulse"><span className="big">✨</span>Reading the star history…</div>
               )}
               {history && history.length > 0 && <StarCurve repo={repo} points={history} />}
               {history && history.length === 0 && repo.stars > 0 && (
