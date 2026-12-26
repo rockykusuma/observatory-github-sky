@@ -3,6 +3,8 @@
 //   index.json             { v, updatedAt, days: ["2026-12-26", …] }  oldest first
 //   days/2026-12-26.json   { v, date, recordedAt, daily, weekly, monthly }
 //   snapshot.json          the latest answers for the site's main sections
+//   feed.xml               RSS: new supernovae and weekly reports
+//   reports/2026-12-27.json  a finished week, by the Sunday it ends on; index.json lists them
 //   nights/12-26.json      { v, year, brightest, almanac } looking back from that date
 //
 // Usage: node scripts/record-sky.mjs <output folder>
@@ -16,6 +18,9 @@ import {
   deepFieldQuery, looksLegit, NEWBORN_WINDOWS, nightFile, nightWindow, pastYears, repoUrl, RIVALRIES,
   searchUrl, SPECTRO_PRESETS, STAR_MEDIA_TYPE, starSamples, toRepo,
 } from "../src/catalog.js";
+import { weekEnding, weeklyReport } from "../src/report.js";
+import { newSupernovae } from "../src/supernova.js";
+import { buildFeed } from "./feed.mjs";
 import { parseTrending } from "./trending.mjs";
 
 const PERIODS = ["daily", "weekly", "monthly"];
@@ -82,6 +87,10 @@ function telescope({ fetch, token, retryMs, searchGapMs }) {
   };
 }
 
+const FEED_NIGHTS = 30;
+const FEED_REPORTS = 8;
+
+const load = async (path) => JSON.parse(await readFile(path, "utf8"));
 const save = (path, data) => writeFile(path, JSON.stringify(data) + "\n");
 
 /** Today's charts go in the permanent archive. */
@@ -112,7 +121,45 @@ async function recordDay(dir, scope, now) {
   // The archive lives on its own branch; tell Vercel not to build it.
   await save(join(dir, "vercel.json"), { git: { deploymentEnabled: false } });
 
-  return { date, charts, repos, nights: recorded.length };
+  return { date, charts, repos, recorded };
+}
+
+/**
+ * The feed and weekly reports use finished days only: until a day is over, its
+ * numbers and the order of its supernovae can still change.
+ */
+async function publishReports(dir, now, { date: today, recorded }) {
+  // Older nights than the feed shows, to tell a new supernova from an old one.
+  const finished = recorded.filter((d) => d < today).slice(-2 * FEED_NIGHTS);
+  const nights = await Promise.all(finished.map((d) => load(join(dir, "days", `${d}.json`))));
+  const supernovae = newSupernovae(nights);
+
+  const reports = join(dir, "reports");
+  await mkdir(reports, { recursive: true });
+  const listed = async () =>
+    (await readdir(reports)).map((f) => f.match(/^(\d{4}-\d\d-\d\d)\.json$/)?.[1]).filter(Boolean).sort();
+
+  const published = new Set(await listed());
+  const latest = finished.length && [...new Set(finished.map(weekEnding))].filter((w) => w < today).at(-1);
+  if (latest && !published.has(latest)) {
+    const inWeek = (x) => weekEnding(x.date) === latest;
+    await save(join(reports, `${latest}.json`), {
+      ...weeklyReport(latest, nights.filter(inWeek), supernovae.filter(inWeek)),
+      publishedAt: now.toISOString(),
+    });
+  }
+  const weeks = await listed();
+  await save(join(reports, "index.json"), { v: 1, weeks });
+
+  const shown = new Set(finished.slice(-FEED_NIGHTS));
+  await writeFile(
+    join(dir, "feed.xml"),
+    buildFeed(
+      supernovae.filter((s) => shown.has(s.date)),
+      await Promise.all(weeks.slice(-FEED_REPORTS).map((w) => load(join(reports, `${w}.json`)))),
+      now
+    )
+  );
 }
 
 /** Everything the front page would otherwise ask GitHub for on each visit. */
@@ -180,9 +227,10 @@ export async function recordSky(
   const scope = telescope({ fetch, token, retryMs, searchGapMs });
   // The day comes first: it can't be recorded later, everything else can.
   const day = await recordDay(dir, scope, now);
+  await publishReports(dir, now, day);
   await recordSnapshot(dir, scope, now, day);
   await recordLookBacks(dir, scope, now);
-  return { date: day.date, repos: day.charts.daily.length, nights: day.nights };
+  return { date: day.date, repos: day.charts.daily.length, nights: day.recorded.length };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

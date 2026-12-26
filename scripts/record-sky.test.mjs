@@ -119,3 +119,20 @@ test("looks back from the days around now, once a year each", () =>
     assert.equal(await at("2026-12-31T22:43:00Z"), 0);
     assert.equal(await at("2027-01-01T05:17:00Z"), perNight(2027)); // only the 2nd is new; the 31st is kept
   }));
+
+test("publishes the feed and reports from finished days only", () =>
+  withDir(async (dir, json) => {
+    const at = (iso) => record(dir, { fetch: fakeFetch(), now: new Date(iso) });
+    const feed = () => readFile(join(dir, "feed.xml"), "utf8");
+    await at("2026-12-26T22:43:00Z");
+    assert.doesNotMatch(await feed(), /<item>/);
+    await at("2026-12-27T22:43:00Z");
+    assert.match(await feed(), /SN 2026-12-26A/);
+    assert.deepEqual((await json("reports/index.json")).weeks, []);
+    await at("2026-12-28T05:17:00Z"); // Monday: the week has closed
+    assert.deepEqual((await json("reports/index.json")).weeks, ["2026-12-27"]);
+    assert.deepEqual((await json("reports/2026-12-27.json")).nights, ["2026-12-26", "2026-12-27"]);
+    assert.match(await feed(), /Sky report: week ending 2026-12-27/);
+    await at("2026-12-28T11:17:00Z");
+    assert.equal((await json("reports/2026-12-27.json")).publishedAt, "2026-12-28T05:17:00.000Z");
+  }));

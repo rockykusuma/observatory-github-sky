@@ -10,6 +10,10 @@
       "destination": "https://github.com/trending"
     },
     {
+      "source": "/feed.xml",
+      "destination": "/api/feed"
+    },
+    {
       "source": "/sky/:user",
       "destination": "/api/sky?view=page&user=:user"
     },

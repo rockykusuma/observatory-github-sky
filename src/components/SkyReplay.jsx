@@ -27,7 +27,7 @@ function Move({ change, since }) {
   );
 }
 
-export default function SkyReplay() {
+export default function SkyReplay({ onOpenReport }) {
   const [nights, setNights] = useState(null);
   const [index, setIndex] = useState(0);
   const [chart, setChart] = useState(null); // { date, previousDate, repos, changes }
@@ -108,7 +108,8 @@ export default function SkyReplay() {
       <p className="section-lede">
         GitHub's trending page forgets every night. The Observatory doesn't: each
         chart is recorded as it stood, so you can go back and watch repositories
-        climb, fade, and vanish.
+        climb, fade, and vanish. Short on time? Read the{" "}
+        <button className="colophon-link" onClick={onOpenReport}>weekly sky report</button>.
       </p>
 
       <div className="telescope">

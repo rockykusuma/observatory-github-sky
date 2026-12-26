@@ -19,6 +19,7 @@ import ObserversLog from "./components/ObserversLog.jsx";
 import SkyAtlas from "./components/SkyAtlas.jsx";
 import Settings from "./components/Settings.jsx";
 import Planetarium from "./components/Planetarium.jsx";
+import SkyReport from "./components/SkyReport.jsx";
 import FieldNotes from "./components/FieldNotes.jsx";
 
 export default function App() {
@@ -28,6 +29,12 @@ export default function App() {
   const setNotes = (open) => {
     setNotesState(open);
     setParam("notes", open ? "open" : null);
+  };
+  // Deep link: ?report=YYYY-MM-DD opens that week's report.
+  const [report, setReportState] = useState(() => getParam("report") !== null);
+  const setReport = (open) => {
+    setReportState(open);
+    setParam("report", open ? "latest" : null);
   };
 
   const today = new Date().toLocaleDateString("en-US", {
@@ -71,7 +78,7 @@ export default function App() {
         <DeepField />
 
         {/* through time */}
-        <SkyReplay />
+        <SkyReplay onOpenReport={() => setReport(true)} />
         <TimeMachine />
         <NightHistory />
 
@@ -97,12 +104,19 @@ export default function App() {
             <button className="colophon-link" onClick={() => setNotes(true)}>
               how the instrument works
             </button>
+            {" · "}
+            <button className="colophon-link" onClick={() => setReport(true)}>
+              weekly sky report
+            </button>
+            {" · "}
+            <a href="/feed.xml">RSS</a>
             {" · "}built under clear skies
           </span>
         </footer>
       </div>
 
       {planetarium && <Planetarium onClose={() => setPlanetarium(false)} />}
+      {report && <SkyReport onClose={() => setReport(false)} />}
       {notes && <FieldNotes onClose={() => setNotes(false)} />}
     </>
   );

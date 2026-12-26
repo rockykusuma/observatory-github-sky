@@ -51,6 +51,17 @@ export function withLinks(r) {
   };
 }
 
+/** Weeks with a sky report, by the Sunday they end on, oldest first. */
+export async function fetchReportWeeks() {
+  return (await load("reports/index.json"))?.weeks ?? [];
+}
+
+export async function fetchReport(week) {
+  const report = await load(`reports/${week}.json`);
+  if (!report) throw new Error("no-report");
+  return report;
+}
+
 /** The latest saved answers for the main sections, or null if they can't be read. */
 export async function fetchSnapshot() {
   const snapshot = await load("snapshot.json").catch(() => null);
