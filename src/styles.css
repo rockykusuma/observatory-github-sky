@@ -1072,6 +1072,39 @@ button {
   margin-top: 3px;
 }
 
+/* ---------- sky replay ---------- */
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.replay-date {
+  font-family: var(--serif);
+  font-size: 20px;
+}
+
+.replay-scrubber {
+  display: block;
+  width: 100%;
+  margin: 18px 0 10px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.rank-mag.move-up {
+  color: #7ee2a8;
+}
+
+.rank-mag.move-down {
+  color: #f08a8a;
+}
+
+.rank-mag.move-new {
+  color: var(--gold);
+}
+
 /* ---------- time machine ---------- */
 .telescope {
   border: 1px solid var(--line);

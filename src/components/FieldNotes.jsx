@@ -82,6 +82,18 @@ const NOTES = [
     ),
   },
   {
+    title: "A memory made of commits",
+    body: (
+      <>
+        Trending keeps no history, so we keep it. A scheduled GitHub Action reads
+        the charts four times a day and commits them as small JSON files to a{" "}
+        <code>sky-data</code> branch; the day's last reading is the one that
+        stays. Sky Replay fetches those files straight from GitHub. The database
+        is a git branch, and the server is somebody else's cron.
+      </>
+    ),
+  },
+  {
     title: "Rate limits as weather",
     body: (
       <>

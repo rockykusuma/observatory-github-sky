@@ -7,6 +7,7 @@ import AskTheSky from "./components/AskTheSky.jsx";
 import SkyChart from "./components/SkyChart.jsx";
 import AINebula from "./components/AINebula.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
+import SkyReplay from "./components/SkyReplay.jsx";
 import TimeMachine from "./components/TimeMachine.jsx";
 import EclipseWatch from "./components/EclipseWatch.jsx";
 import SupernovaWatch from "./components/SupernovaWatch.jsx";
@@ -70,6 +71,7 @@ export default function App() {
         <DeepField />
 
         {/* through time */}
+        <SkyReplay />
         <TimeMachine />
         <NightHistory />
 

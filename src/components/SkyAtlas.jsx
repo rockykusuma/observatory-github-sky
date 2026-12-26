@@ -8,6 +8,7 @@ const SECTIONS = [
   { id: "ai-nebula", label: "AI Nebula" },
   { id: "constellations", label: "Newborn" },
   { id: "deep-field", label: "Deep Field" },
+  { id: "replay", label: "Replay" },
   { id: "telescope", label: "Telescope" },
   { id: "night-history", label: "History" },
   { id: "spectrograph", label: "Spectrograph" },
