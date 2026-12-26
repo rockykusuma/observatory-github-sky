@@ -13,6 +13,7 @@ The Observatory reimagines GitHub trending as an astronomical instrument: the fa
 - **Supernova Watch** — transient-event survey: tonight's star gain vs. each repo's lifetime daily average. Spikes of 10×+ get a proper designation (SN 2026-07-12A), a Δ-magnitude (2.5·log₁₀ ratio), and a classification from Flare to Type Ia.
 - **Newborn Stars** — the brightest repositories born in the current window.
 - **Deep Field** — long-exposure hidden-gem survey: repos under 400 stars and 90 days old, scored on fork depth, push freshness, and issue traffic — signal before luminosity.
+- **Sky Replay** — our own archive of the trending chart, recorded daily: scrub to any recorded night, or press play and watch repos climb and fade.
 - **The Telescope** — an archive you can point at any month back to 2008.
 - **This Night in History** — for every year since 2008, the brightest repo born within three nights of tonight's date.
 - **The Spectrograph** — point at any `owner/repo` (or GitHub URL): a cumulative star-history curve sampled from the stargazer record, a stellar classification (Protostar → Hypergiant), lifetime star velocity, and vital signs.
@@ -22,7 +23,7 @@ The Observatory reimagines GitHub trending as an astronomical instrument: the fa
 - **Planetarium mode** — a living sky: a cinematic Night Tour flies through tonight's top five, then hands over a zoomable, pannable 3D dome (wheel/pinch/drag) where depth = repo mass, labels resolve as you zoom, supernovae detonate on the biggest gainers, and shooting stars are real newborn repos.
 - **Sky Atlas** — sticky scroll-spy navigation across all instruments.
 - **Field Notes** — an engineer's notebook overlay (✎ in the masthead) explaining every trick: stargazer-record sampling, the NL parser, supernova math, gem scoring, the trending proxy, cache-as-weather.
-- **Deep links** — every instrument is shareable: `?ask=rust+cli+tools`, `?scope=owner/repo`, `?sky=2015-03`, `?vs=a/b,c/d`, `?observer=username`.
+- **Deep links** — every instrument is shareable: `?ask=rust+cli+tools`, `?scope=owner/repo`, `?sky=2015-03`, `?night=2026-12-26`, `?vs=a/b,c/d`, `?observer=username`.
 - **Bring your own token** — optional GitHub PAT (⚙ in the masthead, localStorage only, no scopes needed) lifts rate limits from 10→30 search req/min and 60→5000 core req/hr.
 
 ## Tech
@@ -35,6 +36,10 @@ The Observatory reimagines GitHub trending as an astronomical instrument: the fa
 
 Rankings blend the [GitHub Search API](https://docs.github.com/en/rest/search) with the trending page at [github.com/trending](https://github.com/trending). GitHub's trending page has no public API and blocks browser CORS, so it is proxied through the Vite dev server (see `vite.config.js`). In production, replicate this with a serverless rewrite (Vercel/Netlify).
 
+### The nightly recorder
+
+`.github/workflows/record-sky.yml` runs `scripts/record-sky.mjs` four times a day and commits the daily, weekly, and monthly trending charts to the `sky-data` branch (created on the first run). Each run replaces the current UTC day's file, so the last run of the day is the one kept. The site reads those files from `raw.githubusercontent.com`; set `VITE_SKY_DATA_URL` to read them from somewhere else. To record right away, run the workflow by hand from the Actions tab.
+
 ## Development
 
 ```bash
@@ -42,6 +47,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # production build → dist/
 npm run preview  # preview the production build
+npm test         # test the nightly recorder
 ```
 
 ## Deployment note

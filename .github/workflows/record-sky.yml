@@ -1,0 +1,64 @@
+name: Record the sky
+
+# GitHub's trending page has no memory, so we keep one: several times a day the
+# charts are read and committed to the `sky-data` branch. Each run overwrites
+# the current UTC day's file, so the last run of a day is what the archive keeps
+# and a delayed or skipped run costs freshness, not a whole night.
+
+on:
+  schedule:
+    - cron: "17 5,11,17 * * *"
+    - cron: "43 22 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/record-sky.mjs"
+      - "scripts/trending.mjs"
+      - ".github/workflows/record-sky.yml"
+
+permissions:
+  contents: write # push to the sky-data branch
+  actions: write # keep the schedule enabled (last step)
+
+concurrency:
+  group: record-sky
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Open the archive branch
+        run: |
+          if git ls-remote --exit-code --heads origin sky-data; then
+            git fetch --depth=1 origin sky-data
+            git worktree add -B sky-data ../sky-data FETCH_HEAD
+          else
+            git worktree add --orphan -b sky-data ../sky-data
+          fi
+
+      - name: Read tonight's sky
+        run: node scripts/record-sky.mjs ../sky-data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Commit the observation
+        working-directory: ../sky-data
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "🌌 data: sky on $(date -u +%F)"
+          git push origin sky-data
+
+      # GitHub switches off schedules in public repos after 60 quiet days.
+      # Re-enabling the workflow resets that clock.
+      - name: Keep the schedule alive
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/record-sky.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
