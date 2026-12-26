@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>The Observatory: supernovae</title>
+<link>https://www.gitobservatory.com/</link>
+<atom:link href="https://www.gitobservatory.com/feed.xml" rel="self" type="application/rss+xml"/>
+<description>GitHub repositories suddenly gaining stars at 10× their lifetime average or more, and a weekly sky report.</description>
+<language>en</language>
+<lastBuildDate>Sat, 26 Dec 2026 16:00:43 GMT</lastBuildDate>
+
+</channel>
+</rss>
