@@ -76,8 +76,8 @@ const NOTES = [
         github.com/trending is HTML-only and blocks browser CORS. A rewrite
         proxies <code>/gh-trending</code> to it (Vite dev server locally, a
         Vercel rewrite in production), and a DOMParser pass extracts rank, repo,
-        stars gained. The Sky Chart, Supernova Watch, Planetarium, and Observer's
-        Log all share that single cached fetch.
+        stars gained. Our recorder reads the same page on a schedule, so the
+        proxy is only needed for language filters and as a backup.
       </>
     ),
   },
@@ -88,8 +88,10 @@ const NOTES = [
         Trending keeps no history, so we keep it. A scheduled GitHub Action reads
         the charts four times a day and commits them as small JSON files to a{" "}
         <code>sky-data</code> branch; the day's last reading is the one that
-        stays. Sky Replay fetches those files straight from GitHub. The database
-        is a git branch, and the server is somebody else's cron.
+        stays. Sky Replay fetches those files straight from GitHub. The same job
+        saves the answers most sections open with, so one small file replaces
+        some forty API calls per visit. The database is a git branch, and the
+        server is somebody else's cron.
       </>
     ),
   },
@@ -97,13 +99,15 @@ const NOTES = [
     title: "Rate limits as weather",
     body: (
       <>
-        Anonymous visitors get 10 search requests/minute from GitHub, so every
-        query is cached in localStorage — and past months never change, so
+        Anonymous visitors get 10 search requests/minute from GitHub. Opening
+        views come from our saved snapshot and cost nothing; once you change a
+        filter or search for something, you're asking GitHub live, so every query
+        is cached in localStorage — and past months never change, so
         archive queries cache <em>forever</em>. When the limit bites, the sky
         reports "cloudy" and serves stale data if it has any. Bring your own
         token (⚙, no scopes needed, stored only in your browser) and the limits
-        rise 3×–80×. This Night in History even resumes its sweep where the
-        clouds rolled in.
+        rise 3×–80×. If the snapshot goes stale, the page quietly goes back to
+        asking GitHub for everything.
       </>
     ),
   },

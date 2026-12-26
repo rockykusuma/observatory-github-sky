@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { searchAIRepos, AI_MODES, formatStars, LANGUAGE_COLORS } from "../api";
+import { searchAIRepos, formatStars, LANGUAGE_COLORS } from "../api";
+import { AI_MODES } from "../catalog";
 
 export default function AINebula() {
   const [mode, setMode] = useState(AI_MODES[0]);

@@ -30,7 +30,7 @@ The Observatory reimagines GitHub trending as an astronomical instrument: the fa
 
 - [React 19](https://react.dev/) + [Vite](https://vite.dev/)
 - [Framer Motion](https://www.framer.com/motion/) for animation
-- Client-side `localStorage` caching to respect GitHub's unauthenticated search rate limit (10 req/min)
+- Default views served from a saved snapshot, plus client-side `localStorage` caching, to respect GitHub's unauthenticated search rate limit (10 req/min)
 
 ## Data sources
 
@@ -38,7 +38,12 @@ Rankings blend the [GitHub Search API](https://docs.github.com/en/rest/search) w
 
 ### The nightly recorder
 
-`.github/workflows/record-sky.yml` runs `scripts/record-sky.mjs` four times a day and commits the daily, weekly, and monthly trending charts to the `sky-data` branch (created on the first run). Each run replaces the current UTC day's file, so the last run of the day is the one kept. The site reads those files from `raw.githubusercontent.com`; set `VITE_SKY_DATA_URL` to read them from somewhere else. To record right away, run the workflow by hand from the Actions tab.
+`.github/workflows/record-sky.yml` runs `scripts/record-sky.mjs` four times a day and commits the daily, weekly, and monthly trending charts to the `sky-data` branch (created on the first run). Each run replaces the current UTC day's file, so the last run of the day is the one kept. Each run also saves:
+
+- `snapshot.json`: the default views of the main sections (trending, Newborn Stars, AI Nebula, Deep Field, and the repos behind Supernova Watch, Eclipse Watch, and the Spectrograph). The site uses it while it is under 12 hours old, then asks GitHub live, and falls back to the old copy if GitHub refuses.
+- `nights/MM-DD.json`: This Night in History and the Almanac for that date, redone once a year.
+
+The queries live in `src/catalog.js`, which the site and the recorder share. The site reads the files from `raw.githubusercontent.com`; set `VITE_SKY_DATA_URL` to read them from somewhere else. To record right away, run the workflow by hand from the Actions tab.
 
 ## Development
 

@@ -1,14 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchRepo, formatStars } from "../api";
+import { RIVALRIES } from "../catalog";
 import { getParam, setParam, revealSection } from "../urlstate";
-
-const RIVALRIES = [
-  { label: "Vue vs React", a: "vuejs/vue", b: "facebook/react" },
-  { label: "PyTorch vs TensorFlow", a: "pytorch/pytorch", b: "tensorflow/tensorflow" },
-  { label: "Deno vs Node", a: "denoland/deno", b: "nodejs/node" },
-  { label: "Zed vs VS Code", a: "zed-industries/zed", b: "microsoft/vscode" },
-];
 
 const velocity = (repo) => {
   const ageDays = Math.max(1, (Date.now() - new Date(repo.createdAt)) / 864e5);

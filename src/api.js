@@ -1,7 +1,11 @@
 // GitHub search API client with localStorage caching.
 // Unauthenticated limit: 10 search requests/minute — caching matters.
 
-const API = "https://api.github.com/search/repositories";
+import {
+  AI_FETCH, AI_MODES, aiQuery, bornQuery, daysAgo, DEEP_FIELD_FETCH, deepFieldQuery,
+  looksLegit, repoUrl, searchUrl, STAR_MEDIA_TYPE, starSamples, toRepo,
+} from "./catalog.js";
+import { fetchSnapshot, withLinks } from "./archive.js";
 
 // ---------- optional personal access token (BYO, localStorage only) ----------
 // Unauthenticated: 10 search req/min, 60 core req/hr. With any PAT (no scopes
@@ -33,14 +37,6 @@ export function ghHeaders(accept = "application/vnd.github+json") {
   return h;
 }
 
-const iso = (d) => d.toISOString().slice(0, 10);
-
-export function daysAgo(n) {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return iso(d);
-}
-
 function cacheKey(query) {
   return `observatory:${query}`;
 }
@@ -65,79 +61,72 @@ function writeCache(query, data) {
   }
 }
 
+// ---------- saved data first ----------
+// The recorder (scripts/record-sky.mjs) saves the answers every visitor needs,
+// so most of the page loads without spending anyone's rate limit. The recorder
+// runs every few hours; anything older than this means it has missed runs.
+const SNAPSHOT_FRESH_MS = 12 * 60 * 60 * 1000;
+
+/** Saved answer while it's fresh, else ask GitHub, else the saved one after all. */
+async function savedOr(pick, live) {
+  const snapshot = await fetchSnapshot();
+  const saved = snapshot && pick(snapshot);
+  if (saved && Date.now() - new Date(snapshot.updatedAt) < SNAPSHOT_FRESH_MS) return saved;
+  try {
+    return await live();
+  } catch (e) {
+    if (saved) return saved;
+    throw e;
+  }
+}
+
+/** GET a GitHub API URL through the cache; a rate limit falls back to a stale copy. */
+async function cachedGet(url, ttlMs, transform) {
+  const cached = readCache(url, ttlMs);
+  if (cached) return cached;
+
+  const res = await fetch(url, { headers: ghHeaders() });
+  if (res.status === 403 || res.status === 429) {
+    const stale = readCache(url, Infinity);
+    if (stale) return stale;
+    throw new Error("rate-limit");
+  }
+  if (res.status === 404) throw new Error("not-found");
+  if (res.status === 422) throw new Error("bad-query");
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+
+  const data = transform(await res.json());
+  writeCache(url, data);
+  return data;
+}
+
+const toRepos = (json) => (json.items || []).map(toRepo);
+
+/** Generic repo search from a prebuilt qualifier string (see nlq.js). */
+export function searchRepos({ q, sort = "stars", perPage = 12, ttlMs = 10 * 60 * 1000 }) {
+  return cachedGet(searchUrl(q, { sort, perPage }), ttlMs, toRepos);
+}
+
 /**
  * Search repos created in a window, ranked by stars.
  * @param {object} opts
  * @param {string} opts.from   YYYY-MM-DD
  * @param {string} [opts.to]   YYYY-MM-DD
  * @param {string} [opts.language]
+ * @param {string} [opts.topic]
  * @param {number} [opts.perPage]
  * @param {number} [opts.ttlMs]  cache lifetime (Infinity for immutable past windows)
  */
-export async function searchTopRepos({ from, to, language, topic, perPage = 10, ttlMs = 30 * 60 * 1000 }) {
-  let q = to ? `created:${from}..${to}` : `created:>${from}`;
-  if (language && language !== "all") q += ` language:"${language}"`;
-  if (topic && topic !== "all") q += ` topic:${topic}`;
-  const query = `${API}?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=${perPage}`;
-
-  const cached = readCache(query, ttlMs);
-  if (cached) return cached;
-
-  const res = await fetch(query, {
-    headers: ghHeaders(),
-  });
-
-  if (res.status === 403 || res.status === 429) {
-    const stale = readCache(query, Infinity);
-    if (stale) return stale;
-    throw new Error("rate-limit");
-  }
-  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-
-  const json = await res.json();
-  const items = (json.items || []).map((r) => ({
-    id: r.id,
-    name: r.name,
-    fullName: r.full_name,
-    owner: r.owner?.login ?? "",
-    avatar: r.owner?.avatar_url ?? "",
-    url: r.html_url,
-    description: r.description,
-    stars: r.stargazers_count,
-    forks: r.forks_count,
-    language: r.language,
-    createdAt: r.created_at,
-  }));
-  writeCache(query, items);
-  return items;
+export function searchTopRepos({ perPage = 10, ttlMs = 30 * 60 * 1000, ...born }) {
+  return searchRepos({ q: bornQuery(born), perPage, ttlMs });
 }
 
-// ---------- AI Nebula ----------
-// A cluster of the sky's AI stars. GitHub search OR-matches these terms across
-// name / description / topics; sorting by stars surfaces the field's giants.
-const AI_QUERY =
-  "llm OR machine-learning OR deep-learning OR generative-ai OR ai-agents OR neural-network";
-
-export const AI_MODES = [
-  { id: "alltime", label: "All-Time Giants", note: "the most-starred AI repositories ever" },
-  { id: "year", label: "This Year", note: "top AI repos born in the last 365 days", days: 365 },
-  { id: "fresh", label: "Fresh · 90d", note: "AI repos born in the last 90 days", days: 90 },
-];
-
-// GitHub's star ranking occasionally floats star-inflated / spam repos to the
-// top. Drop known offenders, plus anything that reads as fake: no description,
-// no topics, and suspiciously few forks for its star count (real giants are
-// forked heavily). This keeps the nebula full of actual projects.
-const AI_DENYLIST = new Set(["affaan-m/ecc", "multica-ai/andrej-karpathy-skills"]);
-
-function looksLegit(r) {
-  const full = `${r.owner}/${r.name}`.toLowerCase();
-  if (AI_DENYLIST.has(full)) return false;
-  // Obvious star-farm: tens of thousands of stars but almost no forks. Any
-  // genuine repo this popular has thousands of forks. Conservative thresholds
-  // so legit fresh/viral repos are never caught.
-  if (r.stars > 40000 && r.forks < 300) return false;
-  return true;
+/** The brightest repos born in the last `days` days (one of NEWBORN_WINDOWS). */
+export function fetchNewborn({ days, language = "all" }) {
+  return savedOr(
+    (snapshot) => language === "all" && snapshot.newborn[days],
+    () => searchTopRepos({ from: daysAgo(days), language })
+  );
 }
 
 /**
@@ -146,52 +135,31 @@ function looksLegit(r) {
  * @param {"alltime"|"year"|"fresh"} [opts.mode]
  * @param {number} [opts.perPage]
  */
-export async function searchAIRepos({ mode = "alltime", perPage = 12, ttlMs = 30 * 60 * 1000 } = {}) {
+export async function searchAIRepos({ mode = "alltime", perPage = 12 } = {}) {
   const m = AI_MODES.find((x) => x.id === mode) || AI_MODES[0];
-  let q = AI_QUERY;
-  if (m.days) q += ` created:>${daysAgo(m.days)}`;
-  // Over-fetch so the quality guard can drop junk and still fill the list.
-  const query = `${API}?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=40`;
-
-  const cached = readCache(query, ttlMs);
-  if (cached) return cached.slice(0, perPage);
-
-  const res = await fetch(query, { headers: ghHeaders() });
-  if (res.status === 403 || res.status === 429) {
-    const stale = readCache(query, Infinity);
-    if (stale) return stale.slice(0, perPage);
-    throw new Error("rate-limit");
-  }
-  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-
-  const json = await res.json();
-  const items = (json.items || [])
-    .map((r) => ({
-      id: r.id,
-      name: r.name,
-      owner: r.owner?.login ?? "",
-      avatar: r.owner?.avatar_url ?? "",
-      url: r.html_url,
-      description: r.description,
-      stars: r.stargazers_count,
-      forks: r.forks_count ?? 0,
-      language: r.language,
-      createdAt: r.created_at,
-      topics: (r.topics || []).slice(0, 3),
-    }))
-    .filter(looksLegit);
-  writeCache(query, items);
-  return items.slice(0, perPage);
+  const repos = await savedOr(
+    (snapshot) => snapshot.ai[m.id],
+    () => searchRepos({ q: aiQuery(m), perPage: AI_FETCH, ttlMs: 30 * 60 * 1000 })
+  );
+  return repos.filter(looksLegit).slice(0, perPage);
 }
 
 /**
  * GitHub's OFFICIAL trending — repos ranked by stars gained today/this week/
  * this month, regardless of repo age. No public API exists, so we fetch the
- * trending page through the dev-server proxy (/gh-trending) and parse it.
+ * trending page through a proxy (/gh-trending) and parse it — unless the
+ * recorder already has, which also spares the visitor a half-megabyte page.
  * @param {"daily"|"weekly"|"monthly"} since
  * @param {string} [language]
  */
-export async function fetchOfficialTrending(since = "daily", language = "all") {
+export function fetchOfficialTrending(since = "daily", language = "all") {
+  return savedOr(
+    (snapshot) => language === "all" && snapshot.trending[since].map(withLinks),
+    () => fetchTrendingPage(since, language)
+  );
+}
+
+async function fetchTrendingPage(since, language) {
   const langPath =
     language && language !== "all" ? `/${encodeURIComponent(language.toLowerCase())}` : "";
   const url = `/gh-trending${langPath}?since=${since}`;
@@ -235,73 +203,35 @@ export async function fetchOfficialTrending(since = "daily", language = "all") {
   return items;
 }
 
-/** Fetch a single repo's live data (for Eclipse Watch). */
-export async function fetchRepo(fullName) {
-  const url = `https://api.github.com/repos/${fullName}`;
-  const cached = readCache(url, 60 * 60 * 1000);
-  if (cached) return cached;
-
-  const res = await fetch(url, { headers: ghHeaders() });
-  if (res.status === 403 || res.status === 429) {
-    const stale = readCache(url, Infinity);
-    if (stale) return stale;
-    throw new Error("rate-limit");
-  }
-  if (res.status === 404) throw new Error("not-found");
-  if (!res.ok) throw new Error(`repo ${res.status}`);
-
-  const r = await res.json();
-  const data = {
-    fullName: r.full_name,
-    name: r.name,
-    owner: r.owner?.login ?? "",
-    avatar: r.owner?.avatar_url ?? "",
-    url: r.html_url,
-    stars: r.stargazers_count,
-    createdAt: r.created_at,
-    language: r.language,
-    description: r.description,
-    forks: r.forks_count ?? 0,
-    openIssues: r.open_issues_count ?? 0,
-    pushedAt: r.pushed_at,
-    topics: (r.topics || []).slice(0, 5),
-  };
-  writeCache(url, data);
-  return data;
+/** Fetch a single repo's data (for Eclipse Watch, the Spectrograph, and Supernova Watch). */
+export function fetchRepo(fullName) {
+  return savedOr(
+    (snapshot) => snapshot.repos[fullName.toLowerCase()],
+    () => cachedGet(repoUrl(fullName), 60 * 60 * 1000, toRepo)
+  );
 }
 
 // ---------- Spectrograph: sampled star history ----------
-// GitHub has no star-history endpoint. But the stargazers list, with the
-// `star+json` media type, carries a `starred_at` timestamp per stargazer —
-// and it's paginated in order. So the first stargazer on page N is star
-// number (N-1)*100. Sampling a handful of pages sketches the whole
-// cumulative curve for the price of ~6 requests. Pagination caps at page
-// 400 (star #40,000); beyond that we bridge to today's total.
-const STAR_PAGE = 100;
-const STAR_PAGE_CAP = 400;
+/** A few { t, s } points on a repo's cumulative star curve (see starSamples). */
+export function fetchStarHistory(fullName, totalStars) {
+  return savedOr(
+    (snapshot) => snapshot.starHistory[fullName.toLowerCase()],
+    () => sampleStarHistory(fullName, totalStars)
+  );
+}
 
-export async function fetchStarHistory(fullName, totalStars) {
+async function sampleStarHistory(fullName, totalStars) {
   const key = `starhist:${fullName}:${Math.floor(totalStars / 500)}`;
   const cached = readCache(key, 24 * 60 * 60 * 1000);
   if (cached) return cached;
 
-  const lastPage = Math.max(1, Math.min(Math.ceil(totalStars / STAR_PAGE), STAR_PAGE_CAP));
-  const n = Math.min(6, lastPage);
-  const pages = [...new Set(
-    Array.from({ length: n }, (_, i) => Math.max(1, Math.round(1 + (i * (lastPage - 1)) / Math.max(1, n - 1))))
-  )];
-
   const results = await Promise.all(
-    pages.map(async (p) => {
-      const res = await fetch(
-        `https://api.github.com/repos/${fullName}/stargazers?per_page=${STAR_PAGE}&page=${p}`,
-        { headers: ghHeaders("application/vnd.github.star+json") }
-      );
+    starSamples(fullName, totalStars).map(async ({ url, s }) => {
+      const res = await fetch(url, { headers: ghHeaders(STAR_MEDIA_TYPE) });
       if (res.status === 403 || res.status === 429) throw new Error("rate-limit");
       if (!res.ok) return null;
-      const arr = await res.json();
-      const first = arr?.[0]?.starred_at;
-      return first ? { t: first, s: (p - 1) * STAR_PAGE } : null;
+      const t = (await res.json())?.[0]?.starred_at;
+      return t ? { t, s } : null;
     })
   );
 
@@ -310,81 +240,15 @@ export async function fetchStarHistory(fullName, totalStars) {
   return points;
 }
 
-// ---------- Ask the Sky ----------
-/** Generic repo search from a prebuilt qualifier string (see nlq.js). */
-export async function searchRepos({ q, sort = "stars", perPage = 12, ttlMs = 10 * 60 * 1000 }) {
-  const query = `${API}?q=${encodeURIComponent(q)}&sort=${sort}&order=desc&per_page=${perPage}`;
-
-  const cached = readCache(query, ttlMs);
-  if (cached) return cached;
-
-  const res = await fetch(query, { headers: ghHeaders() });
-  if (res.status === 403 || res.status === 429) {
-    const stale = readCache(query, Infinity);
-    if (stale) return stale;
-    throw new Error("rate-limit");
-  }
-  if (res.status === 422) throw new Error("bad-query");
-  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-
-  const json = await res.json();
-  const items = (json.items || []).map((r) => ({
-    id: r.id,
-    name: r.name,
-    fullName: r.full_name,
-    owner: r.owner?.login ?? "",
-    avatar: r.owner?.avatar_url ?? "",
-    url: r.html_url,
-    description: r.description,
-    stars: r.stargazers_count,
-    forks: r.forks_count ?? 0,
-    language: r.language,
-    createdAt: r.created_at,
-    pushedAt: r.pushed_at,
-  }));
-  writeCache(query, items);
-  return items;
-}
-
 // ---------- Deep Field ----------
 // One search over young, modestly-starred repos; the gem scoring happens
 // client-side (fork/star depth + push freshness), so this costs a single
 // request per language.
-export async function searchDeepField({ language, ttlMs = 30 * 60 * 1000 } = {}) {
-  let q = `created:>${daysAgo(90)} stars:40..400 fork:false`;
-  if (language && language !== "all") q += ` language:"${language}"`;
-  const query = `${API}?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=60`;
-
-  const cached = readCache(query, ttlMs);
-  if (cached) return cached;
-
-  const res = await fetch(query, { headers: ghHeaders() });
-  if (res.status === 403 || res.status === 429) {
-    const stale = readCache(query, Infinity);
-    if (stale) return stale;
-    throw new Error("rate-limit");
-  }
-  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-
-  const json = await res.json();
-  const items = (json.items || []).map((r) => ({
-    id: r.id,
-    name: r.name,
-    fullName: r.full_name,
-    owner: r.owner?.login ?? "",
-    avatar: r.owner?.avatar_url ?? "",
-    url: r.html_url,
-    description: r.description,
-    stars: r.stargazers_count,
-    forks: r.forks_count ?? 0,
-    openIssues: r.open_issues_count ?? 0,
-    language: r.language,
-    createdAt: r.created_at,
-    pushedAt: r.pushed_at,
-    topics: (r.topics || []).slice(0, 3),
-  }));
-  writeCache(query, items);
-  return items;
+export function searchDeepField({ language = "all" } = {}) {
+  return savedOr(
+    (snapshot) => language === "all" && snapshot.deepField,
+    () => searchRepos({ q: deepFieldQuery(language), perPage: DEEP_FIELD_FETCH, ttlMs: 30 * 60 * 1000 })
+  );
 }
 
 // ---------- Your Sky ----------

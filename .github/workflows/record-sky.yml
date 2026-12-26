@@ -1,8 +1,8 @@
 name: Record the sky
 
 # GitHub's trending page has no memory, so we keep one: several times a day the
-# charts are read and committed to the `sky-data` branch. Each run overwrites
-# the current UTC day's file, so the last run of a day is what the archive keeps
+# charts are read and committed to the `sky-data` branch, along with the answers
+# the site's main sections need. Each run overwrites the current UTC day's file, so the last run of a day is what the archive keeps
 # and a delayed or skipped run costs freshness, not a whole night.
 
 on:
@@ -15,6 +15,7 @@ on:
     paths:
       - "scripts/record-sky.mjs"
       - "scripts/trending.mjs"
+      - "src/catalog.js"
       - ".github/workflows/record-sky.yml"
 
 permissions:
@@ -27,7 +28,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
@@ -45,7 +46,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      # Runs even if the step above failed part-way, so that a problem with one
+      # section never costs the archive its day. The run still shows as failed.
       - name: Commit the observation
+        if: ${{ !cancelled() }}
         working-directory: ../sky-data
         run: |
           git add -A
