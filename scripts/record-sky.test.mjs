@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { recordSky } from "./record-sky.mjs";
+import { starHistoryUrls } from "../src/catalog.js";
 import { parseTrending } from "./trending.mjs";
 
 // Two rows saved from the real page on 2026-12-26, with icons removed.
@@ -14,11 +15,18 @@ const repo = {
   stargazers_count: 250, forks_count: 9, created_at: "2026-01-01T00:00:00Z",
 };
 
+// Newest first, as GitHub sends them.
+const weeks = [
+  { week: Date.UTC(2026, 0, 18) / 1000, total: 5 },
+  { week: Date.UTC(2026, 0, 11) / 1000, total: 0 },
+  { week: Date.UTC(2026, 0, 4) / 1000, total: 7 },
+];
+
 const fakeFetch = (overrides = {}, seen = []) => async (url) => {
   seen.push(decodeURIComponent(url));
   for (const [part, respond] of Object.entries(overrides)) if (url.includes(part)) return respond();
   if (url.includes("/search/")) return Response.json({ items: [repo] });
-  if (url.includes("/stargazers")) return Response.json([{ starred_at: "2026-02-01T00:00:00Z" }]);
+  if (url.includes("/stargazers/history")) return Response.json(url.endsWith("page=1") ? weeks : []);
   if (url.startsWith("https://api.github.com/")) return Response.json(repo);
   return new Response(page);
 };
@@ -92,7 +100,29 @@ test("saves what the main sections need", () =>
     assert.equal(s.deepField[0].fullName, "a/b");
     assert.equal(s.trending.daily.length, 2);
     assert.ok(s.repos["thysrael/horizon"] && s.repos["facebook/react"]);
-    assert.deepEqual(s.starHistory["facebook/react"].map((p) => p.s), [0, 100, 200]);
+    assert.deepEqual(s.starHistory["facebook/react"], [
+      { t: "2026-01-11T00:00:00.000Z", s: 7 },
+      { t: "2026-01-18T00:00:00.000Z", s: 7 },
+    ]);
+  }));
+
+test("reads star history back to a repo's first week", () => {
+  const pages = (createdAt) => starHistoryUrls({ fullName: "a/b", createdAt }, Date.parse("2026-12-26T00:00:00Z")).length;
+  assert.equal(pages("2026-12-25T00:00:00Z"), 1);
+  assert.equal(pages("2013-05-24T00:00:00Z"), 24);
+});
+
+test("leaves star history out when a page of it is refused", () =>
+  withDir(async (dir, json) => {
+    const fetch = fakeFetch({ "/stargazers/history": () => new Response("", { status: 403 }) });
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      await record(dir, { fetch });
+    } finally {
+      console.warn = warn;
+    }
+    assert.deepEqual((await json("snapshot.json")).starHistory, {});
   }));
 
 test("keeps the day even when the other sections fail, and reports the failure", () =>

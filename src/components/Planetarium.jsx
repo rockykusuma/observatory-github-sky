@@ -9,7 +9,7 @@ import { fetchOfficialTrending, formatStars, LANGUAGE_COLORS } from "../api";
 //   · Zoomable     — wheel / pinch to zoom, drag to pan; labels resolve as
 //                    you get closer
 //   · Living Sky   — supernovae actually detonate on the biggest gainers,
-//                    and shooting stars are real newborn repos
+//                    and shooting stars are repos from further down the chart
 // One camera {x, y, z} eased every frame; all motion hangs off it.
 // ---------------------------------------------------------------------------
 
@@ -162,7 +162,7 @@ export default function Planetarium({ onClose }) {
         const lab = labelRefs.current[ci];
         if (lab) {
           const [lx, ly] = pos[cn.pts[0].idx];
-          lab.style.transform = `translate(${lx.toFixed(2)}vw, ${(ly + 3).toFixed(2)}dvh) translateX(-50%)`;
+          lab.style.transform = `translate(${lx.toFixed(2)}vw, ${(ly + 4.4).toFixed(2)}dvh) translateX(-50%)`;
         }
       }
 
@@ -209,7 +209,7 @@ export default function Planetarium({ onClose }) {
     setMode("tour");
   };
 
-  // ---- living sky: supernovae + labeled newborn meteors ----
+  // ---- living sky: supernovae + labeled meteors ----
   useEffect(() => {
     if (!stars.length || reduceMotion) return;
     const iv = setInterval(() => {
@@ -344,7 +344,7 @@ export default function Planetarium({ onClose }) {
         <span className="meteor m3" />
         {meteor && (
           <span key={meteor.key} className="meteor tagged" style={{ left: `${meteor.left}%` }}>
-            <span className="meteor-label">☄ {meteor.repo.name} · newborn tonight</span>
+            <span className="meteor-label">☄ {meteor.repo.name} · rising tonight</span>
           </span>
         )}
       </div>

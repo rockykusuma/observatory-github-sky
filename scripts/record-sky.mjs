@@ -16,7 +16,7 @@ import { pathToFileURL } from "node:url";
 import {
   AI_FETCH, AI_MODES, aiQuery, almanacDate, almanacYears, bornQuery, daysAgo, DEEP_FIELD_FETCH,
   deepFieldQuery, looksLegit, NEWBORN_WINDOWS, nightFile, nightWindow, pastYears, repoUrl, RIVALRIES,
-  searchUrl, SPECTRO_PRESETS, STAR_MEDIA_TYPE, starSamples, toRepo,
+  searchUrl, SPECTRO_PRESETS, starCurve, starHistoryUrls, toRepo,
 } from "../src/catalog.js";
 import { weekEnding, weeklyReport } from "../src/report.js";
 import { newSupernovae } from "../src/supernova.js";
@@ -78,12 +78,12 @@ function telescope({ fetch, token, retryMs, searchGapMs }) {
     repo: (fullName) => api(repoUrl(fullName)).then(toRepo).catch(() => null),
 
     starHistory: (repo) =>
-      Promise.all(
-        starSamples(repo.fullName, repo.stars).map(async ({ url, s }) => ({
-          t: (await api(url, STAR_MEDIA_TYPE))[0].starred_at,
-          s,
-        }))
-      ).catch(() => null),
+      Promise.all(starHistoryUrls(repo).map((url) => api(url)))
+        .then(starCurve)
+        .catch((e) => {
+          console.warn(`star history of ${repo.fullName}: ${e.message}`);
+          return null;
+        }),
   };
 }
 
