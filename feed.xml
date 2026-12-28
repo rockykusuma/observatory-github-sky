@@ -6,7 +6,42 @@
 <atom:link href="https://www.gitobservatory.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>GitHub repositories suddenly gaining stars at 10× their lifetime average or more, and a weekly sky report.</description>
 <language>en</language>
-<lastBuildDate>Sun, 27 Dec 2026 21:28:55 GMT</lastBuildDate>
+<lastBuildDate>Mon, 28 Dec 2026 02:24:49 GMT</lastBuildDate>
+<item>
+<title>Sky report: week ending 2026-12-27</title>
+<link>https://www.gitobservatory.com/?report=2026-12-27</link>
+<guid isPermaLink="false">report:2026-12-27</guid>
+<pubDate>Mon, 28 Dec 2026 02:24:49 GMT</pubDate>
+<description>21 repositories charted over 2 nights. Brightest: Thysrael/Horizon, +2,873 stars. Strongest new supernova: RxinnotRstar/Rxinns-video-museum, 277× its usual brightness.</description>
+</item>
+<item>
+<title>SN 2026-12-27B: NVIDIA/warp is 45× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=NVIDIA/warp</link>
+<guid isPermaLink="false">supernova:2026-12-27:NVIDIA/warp</guid>
+<pubDate>Sun, 27 Dec 2026 21:28:55 GMT</pubDate>
+<description>Type II, Δ4.1 mag. +208 stars in a day, against a lifetime average of 4.6 a day. A Python framework for GPU-accelerated simulation, robotics, and machine learning. https://github.com/NVIDIA/warp</description>
+</item>
+<item>
+<title>SN 2026-12-27D: sergebulaev/linkedin-skills is 22× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=sergebulaev/linkedin-skills</link>
+<guid isPermaLink="false">supernova:2026-12-27:sergebulaev/linkedin-skills</guid>
+<pubDate>Sun, 27 Dec 2026 21:28:55 GMT</pubDate>
+<description>Nova, Δ3.4 mag. +679 stars in a day, against a lifetime average of 31 a day. Claude skills for LinkedIn. 12 Claude Code and Codex skills that write human-sounding LinkedIn posts, craft comments that get noticed, analyze your feed, and build a publishing cadence, all from your terminal. Content engineering by Creative Content Crafts. MIT. https://github.com/sergebulaev/linkedin-skills</description>
+</item>
+<item>
+<title>SN 2026-12-27F: yushui2022/Moltskin-Browser is 13× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=yushui2022/Moltskin-Browser</link>
+<guid isPermaLink="false">supernova:2026-12-27:yushui2022/Moltskin-Browser</guid>
+<pubDate>Sun, 27 Dec 2026 21:28:55 GMT</pubDate>
+<description>Nova, Δ2.8 mag. +227 stars in a day, against a lifetime average of 17 a day. Open-source anti-detect fingerprint browser built on patched Chromium — isolated profiles, proxies &amp; local runtime for AI agents (Claude, GPT/Codex, Antigravity &amp; MCP). https://github.com/yushui2022/Moltskin-Browser</description>
+</item>
+<item>
+<title>SN 2026-12-27G: opendatalab/MinerU is 11× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=opendatalab/MinerU</link>
+<guid isPermaLink="false">supernova:2026-12-27:opendatalab/MinerU</guid>
+<pubDate>Sun, 27 Dec 2026 21:28:55 GMT</pubDate>
+<description>Nova, Δ2.6 mag. +962 stars in a day, against a lifetime average of 84 a day. Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows. https://github.com/opendatalab/MinerU</description>
+</item>
 <item>
 <title>SN 2026-12-26A: RxinnotRstar/Rxinns-video-museum is 277× its usual brightness</title>
 <link>https://www.gitobservatory.com/?scope=RxinnotRstar/Rxinns-video-museum</link>
