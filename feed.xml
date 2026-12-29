@@ -6,7 +6,28 @@
 <atom:link href="https://www.gitobservatory.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>GitHub repositories suddenly gaining stars at 10× their lifetime average or more, and a weekly sky report.</description>
 <language>en</language>
-<lastBuildDate>Mon, 28 Dec 2026 14:29:56 GMT</lastBuildDate>
+<lastBuildDate>Tue, 29 Dec 2026 01:09:17 GMT</lastBuildDate>
+<item>
+<title>SN 2026-12-28C: thisnick/agent-wechat is 129× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=thisnick/agent-wechat</link>
+<guid isPermaLink="false">supernova:2026-12-28:thisnick/agent-wechat</guid>
+<pubDate>Mon, 28 Dec 2026 14:29:56 GMT</pubDate>
+<description>Type Ia, Δ5.3 mag. +1,183 stars in a day, against a lifetime average of 9.2 a day. Open source WeChat client alternative for desktop, CLI, API &amp; AI agents (OpenClaw) · 开源微信客户端 https://github.com/thisnick/agent-wechat</description>
+</item>
+<item>
+<title>SN 2026-12-28E: lusor-ai/lusor is 35× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=lusor-ai/lusor</link>
+<guid isPermaLink="false">supernova:2026-12-28:lusor-ai/lusor</guid>
+<pubDate>Mon, 28 Dec 2026 14:29:56 GMT</pubDate>
+<description>Type II, Δ3.9 mag. +922 stars in a day, against a lifetime average of 26 a day. Bring agents to mobile. Deploy real iPhones and Android devices in the cloud at scale. https://github.com/lusor-ai/lusor</description>
+</item>
+<item>
+<title>SN 2026-12-28F: BitterSecurity/Decepticon is 33× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=BitterSecurity/Decepticon</link>
+<guid isPermaLink="false">supernova:2026-12-28:BitterSecurity/Decepticon</guid>
+<pubDate>Mon, 28 Dec 2026 14:29:56 GMT</pubDate>
+<description>Type II, Δ3.8 mag. +1,547 stars in a day, against a lifetime average of 48 a day. Autonomous Hacking Agent for Red Team https://github.com/BitterSecurity/Decepticon</description>
+</item>
 <item>
 <title>Sky report: week ending 2026-12-27</title>
 <link>https://www.gitobservatory.com/?report=2026-12-27</link>
