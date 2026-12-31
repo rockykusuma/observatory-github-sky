@@ -6,7 +6,21 @@
 <atom:link href="https://www.gitobservatory.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>GitHub repositories suddenly gaining stars at 10× their lifetime average or more, and a weekly sky report.</description>
 <language>en</language>
-<lastBuildDate>Wed, 30 Dec 2026 22:49:02 GMT</lastBuildDate>
+<lastBuildDate>Thu, 31 Dec 2026 03:06:19 GMT</lastBuildDate>
+<item>
+<title>SN 2026-12-30D: cursor/plugins is 28× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=cursor/plugins</link>
+<guid isPermaLink="false">supernova:2026-12-30:cursor/plugins</guid>
+<pubDate>Wed, 30 Dec 2026 22:49:02 GMT</pubDate>
+<description>Nova, Δ3.6 mag. +2,631 stars in a day, against a lifetime average of 95 a day. Cursor plugin specification and official plugins https://github.com/cursor/plugins</description>
+</item>
+<item>
+<title>SN 2026-12-30F: physicsdolphin/nv-uefi-unlocker is 14× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=physicsdolphin/nv-uefi-unlocker</link>
+<guid isPermaLink="false">supernova:2026-12-30:physicsdolphin/nv-uefi-unlocker</guid>
+<pubDate>Wed, 30 Dec 2026 22:49:02 GMT</pubDate>
+<description>Nova, Δ2.9 mag. +1,217 stars in a day, against a lifetime average of 88 a day. UEFI pre-driver NVIDIA GPU unlocker ( SS+rebar+GPC/TPC etc.) for Windows Linux Hackintosh and all EFI-bootable system (Rust): SEC2 scrubber -&gt; FWSEC/WPR2 -&gt; signed Booter -&gt; general-purpose arbitrary-PLM-attack falcgen-payload. Verified on most RTX 20 30 40 &amp; GTX 16 Series. https://github.com/physicsdolphin/nv-uefi-unlocker</description>
+</item>
 <item>
 <title>SN 2026-12-28C: thisnick/agent-wechat is 129× its usual brightness</title>
 <link>https://www.gitobservatory.com/?scope=thisnick/agent-wechat</link>
