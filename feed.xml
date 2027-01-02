@@ -6,7 +6,42 @@
 <atom:link href="https://www.gitobservatory.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>GitHub repositories suddenly gaining stars at 10× their lifetime average or more, and a weekly sky report.</description>
 <language>en</language>
-<lastBuildDate>Fri, 01 Jan 2027 22:47:02 GMT</lastBuildDate>
+<lastBuildDate>Sat, 02 Jan 2027 02:56:09 GMT</lastBuildDate>
+<item>
+<title>SN 2027-01-01A: hatchet-dev/hatchet is 38× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=hatchet-dev/hatchet</link>
+<guid isPermaLink="false">supernova:2027-01-01:hatchet-dev/hatchet</guid>
+<pubDate>Fri, 01 Jan 2027 22:47:02 GMT</pubDate>
+<description>Type II, Δ4.0 mag. +313 stars in a day, against a lifetime average of 8.2 a day. 🪓 An orchestration engine for background tasks, AI agents, and durable workflows https://github.com/hatchet-dev/hatchet</description>
+</item>
+<item>
+<title>SN 2027-01-01B: soxoj/maigret is 37× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=soxoj/maigret</link>
+<guid isPermaLink="false">supernova:2027-01-01:soxoj/maigret</guid>
+<pubDate>Fri, 01 Jan 2027 22:47:02 GMT</pubDate>
+<description>Type II, Δ3.9 mag. +683 stars in a day, against a lifetime average of 18 a day. 🕵️‍♂️ Collect a dossier on a person by username from 30K websites https://github.com/soxoj/maigret</description>
+</item>
+<item>
+<title>SN 2027-01-01C: google/osv-scanner is 19× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=google/osv-scanner</link>
+<guid isPermaLink="false">supernova:2027-01-01:google/osv-scanner</guid>
+<pubDate>Fri, 01 Jan 2027 22:47:02 GMT</pubDate>
+<description>Nova, Δ3.2 mag. +160 stars in a day, against a lifetime average of 8.3 a day. Vulnerability scanner written in Go which uses the data provided by https://osv.dev https://github.com/google/osv-scanner</description>
+</item>
+<item>
+<title>SN 2027-01-01D: OpenBMB/MiniCPM-o is 14× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=OpenBMB/MiniCPM-o</link>
+<guid isPermaLink="false">supernova:2027-01-01:OpenBMB/MiniCPM-o</guid>
+<pubDate>Fri, 01 Jan 2027 22:47:02 GMT</pubDate>
+<description>Nova, Δ2.8 mag. +365 stars in a day, against a lifetime average of 27 a day. See, listen, and speak while thinking and acting. https://github.com/OpenBMB/MiniCPM-o</description>
+</item>
+<item>
+<title>SN 2027-01-01E: huggingface/speech-to-speech is 13× its usual brightness</title>
+<link>https://www.gitobservatory.com/?scope=huggingface/speech-to-speech</link>
+<guid isPermaLink="false">supernova:2027-01-01:huggingface/speech-to-speech</guid>
+<pubDate>Fri, 01 Jan 2027 22:47:02 GMT</pubDate>
+<description>Nova, Δ2.8 mag. +225 stars in a day, against a lifetime average of 17 a day. Build voice agents with open-source models https://github.com/huggingface/speech-to-speech</description>
+</item>
 <item>
 <title>SN 2026-12-30D: cursor/plugins is 28× its usual brightness</title>
 <link>https://www.gitobservatory.com/?scope=cursor/plugins</link>
